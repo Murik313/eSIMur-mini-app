@@ -281,7 +281,7 @@ section>small{
 const API = "https://api.esimur.com";
 const tg = window.Telegram?.WebApp;
 const $ = id => document.getElementById(id);
-
+let allOrders = [];
 tg?.ready();
 tg?.expand();
 
@@ -400,7 +400,8 @@ async function load(){
         $("activeEsims").textContent = stats.active_esims;
         $("testOrders").textContent = stats.test_orders;
 
-        renderOrders(result.orders);
+                allOrders = result.orders;
+        renderOrders(allOrders);
 
         $("authStatus").textContent =
             "● Доступ администратора подтверждён";
@@ -409,6 +410,7 @@ async function load(){
         $("dashboard").hidden = false;
 
     }catch(error){
+                allOrders = [];
         $("dashboard").hidden = true;
         $("ordersList").replaceChildren();
         $("authStatus").textContent = "Доступ недоступен";
@@ -421,6 +423,9 @@ async function load(){
 }
 
 $("refresh").onclick = load;
+    $("orderSearch").addEventListener("input", () => {
+    renderOrders(allOrders);
+});
 
 load();
 </script>
