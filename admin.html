@@ -655,14 +655,8 @@ async function request(path, method = "GET"){
         );
     }
 
-    const response = await fetch(API + path,{
-        const response = await fetch(API + path,{
-    method,
-    headers:{
-        "X-Telegram-Init-Data":tg.initData
-    },
-    cache:"no-store"
-});
+       const response = await fetch(API + path,{
+        method,
         headers:{
             "X-Telegram-Init-Data":tg.initData
         },
