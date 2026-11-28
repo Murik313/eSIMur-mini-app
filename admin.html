@@ -180,6 +180,74 @@ section>small{
 }
 
 [hidden]{display:none!important}
+#ordersChart,
+#usersChart,
+#countriesChart,
+#statusesChart{
+    margin-top:20px;
+}
+
+.analytics-bars{
+    display:flex;
+    align-items:flex-end;
+    gap:4px;
+    height:160px;
+    padding-top:20px;
+}
+
+.analytics-column{
+    flex:1;
+    min-width:0;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-end;
+    align-items:center;
+}
+
+.analytics-bar{
+    width:100%;
+    max-width:32px;
+    border-radius:5px 5px 0 0;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+}
+
+.analytics-label{
+    font-size:10px;
+    color:#94a9c2;
+    margin-top:8px;
+}
+
+.analytics-track{
+    height:8px;
+    background:#29384d;
+    border-radius:10px;
+    overflow:hidden;
+    margin:10px 0 18px;
+}
+
+.analytics-fill{
+    height:100%;
+    background:#38bdf8;
+    border-radius:10px;
+}
+
+.analytics-legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    margin:16px 0;
+    font-size:12px;
+}
+
+.analytics-total{
+    font-size:28px;
+    font-weight:750;
+    color:#38bdf8;
+    margin:12px 0;
+}
 </style>
 
 </head>
@@ -240,7 +308,43 @@ section>small{
     ↻ Обновить данные
 </button>
 
-<h2>Управление заказами</h2>
+<h2>📊 Аналитика магазина</h2>
+
+<div class="card">
+    <div class="row">
+        <strong>Динамика заказов</strong>
+        <select id="analyticsPeriod" style="
+            background:#142236;
+            color:#eef6ff;
+            border:1px solid #29384d;
+            border-radius:10px;
+            padding:10px;
+        ">
+            <option value="7">7 дней</option>
+            <option value="30">30 дней</option>
+        </select>
+    </div>
+
+    <div id="ordersChart"></div>
+    <small>Даты по UTC · тестовые заказы отдельно</small>
+</div>
+
+<div class="card order">
+    <strong>👥 Новые пользователи</strong>
+    <div id="usersChart"></div>
+</div>
+
+<div class="card order">
+    <strong>🌍 Популярные направления</strong>
+    <div id="countriesChart"></div>
+    <small>За всё время, включая тестовые заказы</small>
+</div>
+
+<div class="card order">
+    <strong>📦 Статусы заказов</strong>
+    <div id="statusesChart"></div>
+</div>
+    <h2>Управление заказами</h2>
 
 <input
     id="orderSearch"
@@ -344,6 +448,7 @@ const tg = window.Telegram?.WebApp;
 const $ = id => document.getElementById(id);
 let allOrders = [];
 let allUsers = [];
+let analyticsData = null;
 tg?.ready();
 tg?.expand();
 
@@ -495,6 +600,182 @@ function renderUsers(users){
         root.append(card);
     });
 }
+    function renderDailyChart(rootId, rows, days, showTests){
+    const root = $(rootId);
+    root.replaceChildren();
+
+    const values = [];
+
+    for(let i = days - 1; i >= 0; i--){
+        const date = new Date();
+        date.setUTCDate(date.getUTCDate() - i);
+
+        const key = date.toISOString().slice(0,10);
+        const item = rows.find(row => row.date === key);
+
+        values.push({
+            date:key,
+            total:Number(item?.total || 0),
+            test:Number(item?.test || 0)
+        });
+    }
+
+    const total = values.reduce((sum,v) => sum + v.total,0);
+    const tests = values.reduce((sum,v) => sum + v.test,0);
+    const max = Math.max(1,...values.map(v => v.total));
+
+    root.append(
+        element("div",total,"analytics-total"),
+        element("small","За последние " + days + " дней")
+    );
+
+    const chart = element("div",undefined,"analytics-bars");
+
+    values.forEach((value,index) => {
+        const column = element("div",undefined,"analytics-column");
+        const bar = element("div",undefined,"analytics-bar");
+
+        bar.style.height = (value.total / max * 100) + "%";
+        bar.title = value.date + ": " + value.total;
+
+        const test = showTests ? value.test : 0;
+        const other = value.total - test;
+
+        if(test > 0){
+            const part = element("div");
+            part.style.background = "#fbbf24";
+            part.style.flex = String(test);
+            bar.append(part);
+        }
+
+        if(other > 0){
+            const part = element("div");
+            part.style.background = "#38bdf8";
+            part.style.flex = String(other);
+            bar.append(part);
+        }
+
+        const label = element(
+            "div",
+            days === 7 || index % 5 === 0
+                ? value.date.slice(8)
+                : "\u00a0",
+            "analytics-label"
+        );
+
+        column.append(bar,label);
+        chart.append(column);
+    });
+
+    root.append(chart);
+
+    if(showTests){
+        const legend = element("div",undefined,"analytics-legend");
+
+        legend.append(
+            element("span","● Тестовые: " + tests,"warning"),
+            element("span","● Остальные: " + (total - tests),"price")
+        );
+
+        root.append(legend);
+    }
+}
+    function renderAnalytics(){
+    if(!analyticsData) return;
+
+    const days = Number($("analyticsPeriod").value);
+
+    renderDailyChart(
+        "ordersChart",
+        analyticsData.daily_orders,
+        days,
+        true
+    );
+
+    renderDailyChart(
+        "usersChart",
+        analyticsData.daily_users,
+        days,
+        false
+    );
+
+    const countries = $("countriesChart");
+    countries.replaceChildren();
+
+    const max = Math.max(
+        1,
+        ...analyticsData.countries.map(c => c.total)
+    );
+
+    if(!analyticsData.countries.length){
+        countries.append(element("p","Пока нет данных."));
+    }
+
+    analyticsData.countries.forEach(country => {
+        const row = element("div",undefined,"row");
+
+        row.append(
+            element("span",country.country),
+            element("strong",country.total,"price")
+        );
+
+        const track = element(
+            "div",undefined,"analytics-track"
+        );
+
+        const fill = element(
+            "div",undefined,"analytics-fill"
+        );
+
+        fill.style.width =
+            (country.total / max * 100) + "%";
+
+        track.append(fill);
+        countries.append(row,track);
+    });
+
+    const statuses = $("statusesChart");
+    statuses.replaceChildren();
+
+    const labels = {
+        test:"Тестовые",
+        pending:"Ожидающие",
+        paid:"Оплаченные",
+        cancelled:"Отменённые"
+    };
+
+    const colors = {
+        test:"warning",
+        pending:"warning",
+        paid:"success",
+        cancelled:"error"
+    };
+
+    const names = new Set([
+        ...Object.keys(labels),
+        ...analyticsData.statuses.map(s => s.status)
+    ]);
+
+    names.forEach(status => {
+        const item = analyticsData.statuses.find(
+            s => s.status === status
+        );
+
+        const row = element("div",undefined,"row");
+        row.style.marginBottom = "14px";
+
+        row.append(
+            element(
+                "span",
+                "● " + (labels[status] || status),
+                colors[status] || ""
+            ),
+            element("strong",item?.total || 0)
+        );
+
+        statuses.append(row);
+    });
+}
     async function load(){
     $("dashboard").hidden = true;
     $("error").textContent = "";
@@ -503,10 +784,11 @@ function renderUsers(users){
     $("authStatus").textContent = "Проверка доступа…";
 
     try{
-      const [stats,result,userResult] = await Promise.all([
+   const [stats,result,userResult,analyticsResult] = await Promise.all([
     request("/admin/stats"),
     request("/admin/orders"),
-    request("/admin/users")
+    request("/admin/users"),
+    request("/admin/analytics")
 ]);
 
         if(!Array.isArray(result.orders)){
@@ -527,18 +809,32 @@ if(!Array.isArray(userResult.users)){
 
 allUsers = userResult.users;
 renderUsers(allUsers);
+        if(!["daily_orders","daily_users","countries","statuses"]
+    .every(key => Array.isArray(analyticsResult[key]))){
+    throw new Error("Некорректные данные аналитики.");
+}
+
+analyticsData = analyticsResult;
+renderAnalytics();
         $("authStatus").textContent =
             "● Доступ администратора подтверждён";
 
         $("authStatus").className = "success";
         $("dashboard").hidden = false;
 
-    }catch(error){
+   }catch(error){
     allOrders = [];
     allUsers = [];
+    analyticsData = null;
+
     $("dashboard").hidden = true;
     $("ordersList").replaceChildren();
     $("usersList").replaceChildren();
+
+    $("ordersChart").replaceChildren();
+    $("usersChart").replaceChildren();
+    $("countriesChart").replaceChildren();
+    $("statusesChart").replaceChildren();
         $("authStatus").textContent = "Доступ недоступен";
         $("authStatus").className = "error";
         $("error").textContent = error.message;
@@ -563,6 +859,9 @@ $("orderSort").addEventListener("change", () => {
     
 $("userSearch").addEventListener("input", () => {
     renderUsers(allUsers);
+});
+    $("analyticsPeriod").addEventListener("change", () => {
+    renderAnalytics();
 });
     load();
 </script>
