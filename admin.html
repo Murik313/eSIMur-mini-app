@@ -260,7 +260,7 @@ main{
     width:100%;
     max-width:640px;
     display:grid;
-    grid-template-columns:repeat(5,minmax(0,1fr));
+   grid-template-columns:repeat(6,minmax(0,1fr));
     background:#101b2c;
     border-top:1px solid #29384d;
     padding:10px 6px calc(10px + env(safe-area-inset-bottom));
@@ -546,6 +546,17 @@ main{
 
 </div>
 </div>
+    <div id="tab-tariffs" class="admin-page" hidden>
+    <h2>💳 Управление тарифами</h2>
+
+    <div id="tariffsList"></div>
+
+    <button class="primary" id="refreshTariffs">
+        ↻ Обновить тарифы
+    </button>
+
+    <div id="tariffsMessage"></div>
+</div>
 
 <div id="tab-system" class="admin-page" hidden>
     <h2>Инфраструктура</h2>
@@ -598,6 +609,13 @@ main{
         Клиенты
     </button>
 
+    <button data-tab="tariffs">
+    <svg viewBox="0 0 24 24">
+        <rect x="2" y="5" width="20" height="14" rx="3"/>
+        <path d="M2 10h20M6 15h3"/>
+    </svg>
+    Тарифы
+</button>
     <button data-tab="system">
         <svg viewBox="0 0 24 24">
             <rect x="3" y="3" width="18" height="8" rx="2"/>
@@ -630,7 +648,7 @@ function money(value){
     return Number(value).toLocaleString("ru-RU") + " ₽";
 }
 
-async function request(path){
+async function request(path, method = "GET"){
     if(!tg?.initData){
         throw new Error(
             "Откройте панель через Telegram."
@@ -638,6 +656,13 @@ async function request(path){
     }
 
     const response = await fetch(API + path,{
+        const response = await fetch(API + path,{
+    method,
+    headers:{
+        "X-Telegram-Init-Data":tg.initData
+    },
+    cache:"no-store"
+});
         headers:{
             "X-Telegram-Init-Data":tg.initData
         },
@@ -1269,6 +1294,134 @@ $("userSearch").addEventListener("input", () => {
     $("closeUserDetail").addEventListener(
     "click", closeUserDetail
 );
+    async function loadTariffs(){
+    const root = $("tariffsList");
+
+    root.replaceChildren(
+        element("p", "Загрузка тарифов...")
+    );
+
+    try{
+        const data = await request("/admin/tariffs");
+        root.replaceChildren();
+
+        data.tariffs.forEach(tariff => {
+            const card = element(
+                "div", undefined, "card order"
+            );
+
+            const title = element(
+                "strong",
+                tariff.flag + " " + tariff.country
+            );
+
+            const description = element(
+                "p",
+                tariff.data + " · " + tariff.days + " дней"
+            );
+
+            const price = element("input");
+            price.type = "number";
+            price.min = "0";
+            price.max = "1000000";
+            price.step = "1";
+            price.value = tariff.price;
+            price.style.cssText =
+                "width:100%;padding:14px;background:#142236;" +
+                "color:#eef6ff;border:1px solid #29384d;" +
+                "border-radius:12px;font:inherit;";
+
+            const active = element("input");
+            active.type = "checkbox";
+            active.checked = tariff.active === 1;
+
+            const label = element("label");
+            label.style.cssText =
+                "display:flex;gap:12px;align-items:center;" +
+                "margin-top:16px;";
+
+            label.append(
+                active,
+                element("span", "Тариф доступен")
+            );
+
+            const save = element(
+                "button", "Сохранить", "primary"
+            );
+
+            const message = element("p");
+
+            save.onclick = async () => {
+                if(price.value.trim() === "" ||
+                   !price.checkValidity()){
+                    message.textContent = "Введите корректную цену";
+                    message.className = "error";
+                    return;
+                }
+
+                save.disabled = true;
+                price.disabled = true;
+                active.disabled = true;
+                message.textContent = "Сохранение...";
+                message.className = "";
+
+                try{
+                    const path = "/admin/tariffs/" +
+                        encodeURIComponent(tariff.id);
+
+                    await request(
+                        path + "/price?price=" +
+                        encodeURIComponent(price.value),
+                        "PATCH"
+                    );
+
+                    await request(
+                        path + "/availability?active=" +
+                        active.checked,
+                        "PATCH"
+                    );
+
+                    message.textContent = "✓ Сохранено";
+                    message.className = "success";
+
+                }catch(error){
+                    message.textContent =
+                        "Не все изменения могли сохраниться. " +
+                        error.message;
+                    message.className = "error";
+
+                }finally{
+                    save.disabled = false;
+                    price.disabled = false;
+                    active.disabled = false;
+                }
+            };
+
+            card.append(
+                title,
+                description,
+                element("p", "Цена в рублях"),
+                price,
+                label,
+                save,
+                message
+            );
+
+            root.append(card);
+        });
+
+    }catch(error){
+        root.replaceChildren(
+            element("p", error.message, "error")
+        );
+    }
+}
+
+$("refreshTariffs").onclick = loadTariffs;
+
+document.querySelector(
+    '[data-tab="tariffs"]'
+).addEventListener("click", loadTariffs);
     load();
 </script>
 </body>
