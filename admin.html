@@ -302,6 +302,27 @@ section>small{
 
 <div id="ordersList"></div>
 
+<h2>👥 Пользователи</h2>
+
+<input
+    id="userSearch"
+    type="search"
+    placeholder="🔍 Поиск пользователя..."
+    aria-label="Поиск пользователей"
+    autocomplete="off"
+    style="
+        width:100%;
+        padding:16px;
+        background:#142236;
+        color:#eef6ff;
+        border:1px solid #29384d;
+        border-radius:15px;
+        font:inherit;
+        margin-bottom:12px;
+    "
+>
+
+<div id="usersList"></div>
 <h2>Инфраструктура</h2>
 
 <div class="card">
@@ -322,6 +343,7 @@ const API = "https://api.esimur.com";
 const tg = window.Telegram?.WebApp;
 const $ = id => document.getElementById(id);
 let allOrders = [];
+let allUsers = [];
 tg?.ready();
 tg?.expand();
 
@@ -433,7 +455,47 @@ function renderOrders(orders){
     });
 }
 
-async function load(){
+function renderUsers(users){
+    const query = $("userSearch").value.trim().toLowerCase();
+    const root = $("usersList");
+
+    root.replaceChildren();
+
+    const filtered = users.filter(user =>
+        [
+            user.telegram_id,
+            user.first_name,
+            user.username
+        ].some(value =>
+            String(value ?? "").toLowerCase().includes(query)
+        )
+    );
+
+    if(!filtered.length){
+        root.append(element("p","Пользователи не найдены."));
+        return;
+    }
+
+    filtered.forEach(user => {
+        const card = element("div",undefined,"card order");
+        const row = element("div",undefined,"row");
+
+        row.append(
+            element("strong","👤 " + (user.first_name || "Пользователь")),
+            element("span",user.orders_count + " заказов","price")
+        );
+
+        card.append(
+            row,
+            element("p",user.username ? "@" + user.username : "Без username"),
+            element("p","Telegram ID: " + user.telegram_id),
+            element("small","Регистрация: " + user.created_at)
+        );
+
+        root.append(card);
+    });
+}
+    async function load(){
     $("dashboard").hidden = true;
     $("error").textContent = "";
     $("refresh").disabled = true;
@@ -441,10 +503,11 @@ async function load(){
     $("authStatus").textContent = "Проверка доступа…";
 
     try{
-        const [stats,result] = await Promise.all([
-            request("/admin/stats"),
-            request("/admin/orders")
-        ]);
+      const [stats,result,userResult] = await Promise.all([
+    request("/admin/stats"),
+    request("/admin/orders"),
+    request("/admin/users")
+]);
 
         if(!Array.isArray(result.orders)){
             throw new Error("Некорректный список заказов.");
@@ -458,7 +521,12 @@ async function load(){
 
                 allOrders = result.orders;
         renderOrders(allOrders);
+if(!Array.isArray(userResult.users)){
+    throw new Error("Некорректный список пользователей.");
+}
 
+allUsers = userResult.users;
+renderUsers(allUsers);
         $("authStatus").textContent =
             "● Доступ администратора подтверждён";
 
@@ -466,9 +534,11 @@ async function load(){
         $("dashboard").hidden = false;
 
     }catch(error){
-                allOrders = [];
-        $("dashboard").hidden = true;
-        $("ordersList").replaceChildren();
+    allOrders = [];
+    allUsers = [];
+    $("dashboard").hidden = true;
+    $("ordersList").replaceChildren();
+    $("usersList").replaceChildren();
         $("authStatus").textContent = "Доступ недоступен";
         $("authStatus").className = "error";
         $("error").textContent = error.message;
@@ -491,7 +561,10 @@ $("orderSort").addEventListener("change", () => {
     renderOrders(allOrders);
 });
     
-load();
+$("userSearch").addEventListener("input", () => {
+    renderUsers(allUsers);
+});
+    load();
 </script>
 </body>
 </html>
