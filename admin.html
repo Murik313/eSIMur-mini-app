@@ -260,6 +260,46 @@ section>small{
     "
 >
 
+<div style="
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:14px;
+">
+    <select id="orderStatus" aria-label="Статус заказа" style="
+        width:100%;
+        background:#142236;
+        color:#eef6ff;
+        border:1px solid #29384d;
+        border-radius:12px;
+        padding:12px;
+        font:inherit;
+        font-size:13px;
+    ">
+        <option value="all">Все заказы</option>
+        <option value="test">Тестовые</option>
+        <option value="pending">Ожидающие</option>
+        <option value="paid">Оплаченные</option>
+        <option value="cancelled">Отменённые</option>
+    </select>
+
+    <select id="orderSort" aria-label="Сортировка заказов" style="
+        width:100%;
+        background:#142236;
+        color:#eef6ff;
+        border:1px solid #29384d;
+        border-radius:12px;
+        padding:12px;
+        font:inherit;
+        font-size:13px;
+    ">
+        <option value="new">Сначала новые</option>
+        <option value="old">Сначала старые</option>
+        <option value="expensive">Сначала дорогие</option>
+        <option value="cheap">Сначала дешёвые</option>
+    </select>
+</div>
+
 <div id="ordersList"></div>
 
 <h2>Инфраструктура</h2>
@@ -341,6 +381,22 @@ function renderOrders(orders){
             String(value).toLowerCase().includes(query)
         )
     );
+
+        const status = $("orderStatus").value;
+    const sort = $("orderSort").value;
+
+    if(status !== "all"){
+        orders = orders.filter(order =>
+            order.status === status
+        );
+    }
+
+    orders.sort((a,b) => {
+        if(sort === "old") return a.id - b.id;
+        if(sort === "expensive") return b.price - a.price;
+        if(sort === "cheap") return a.price - b.price;
+        return b.id - a.id;
+    });
 
     const root = $("ordersList");
     root.replaceChildren();
@@ -427,6 +483,14 @@ $("refresh").onclick = load;
     renderOrders(allOrders);
 });
 
+$("orderStatus").addEventListener("change", () => {
+    renderOrders(allOrders);
+});
+
+$("orderSort").addEventListener("change", () => {
+    renderOrders(allOrders);
+});
+    
 load();
 </script>
 </body>
