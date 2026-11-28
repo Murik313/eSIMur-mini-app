@@ -330,6 +330,18 @@ async function request(path){
 }
 
 function renderOrders(orders){
+    const query = $("orderSearch").value.trim().toLowerCase();
+
+    orders = orders.filter(order =>
+        [
+            order.id,
+            order.country,
+            order.tariff
+        ].some(value =>
+            String(value).toLowerCase().includes(query)
+        )
+    );
+
     const root = $("ordersList");
     root.replaceChildren();
 
