@@ -295,6 +295,41 @@ main{
     stroke-linecap:round;
     stroke-linejoin:round;
 }
+.clickable-order{
+    cursor:pointer;
+    transition:border-color .2s, background .2s;
+}
+
+.clickable-order:hover{
+    border-color:#38bdf8;
+}
+
+.clickable-order:active{
+    background:#1b3048;
+}
+
+.detail-label{
+    color:#94a9c2;
+    font-size:13px;
+    margin-bottom:5px;
+}
+
+.detail-value{
+    color:#eef6ff;
+    font-size:16px;
+    font-weight:600;
+    overflow-wrap:anywhere;
+}
+
+.detail-field{
+    padding:14px 0;
+    border-bottom:1px solid #29384d;
+}
+
+.detail-back{
+    width:100%;
+    margin-bottom:16px;
+}
 </style>
 
 </head>
@@ -459,6 +494,19 @@ main{
 </div>
 
 <div id="ordersList"></div>
+    <div id="orderDetail" hidden>
+
+    <button
+        id="closeOrderDetail"
+        class="detail-back"
+        type="button"
+    >
+        ← Назад к заказам
+    </button>
+
+    <div id="orderDetailContent"></div>
+
+</div>
 
 </div>
 
@@ -602,7 +650,81 @@ async function request(path){
     return response.json();
 }
 
-function renderOrders(orders){
+let orderDetailVersion = 0;
+
+function closeOrderDetail() {
+    orderDetailVersion++;
+    $("orderDetail").hidden = true;
+    $("orderDetailContent").replaceChildren();
+    $("ordersList").hidden = false;
+}
+
+async function openOrderDetail(orderId) {
+    const version = ++orderDetailVersion;
+    const root = $("orderDetailContent");
+
+    $("ordersList").hidden = true;
+    $("orderDetail").hidden = false;
+
+    root.replaceChildren(
+        element("div", "Загрузка заказа...", "card")
+    );
+
+    window.scrollTo(0, 0);
+
+    try {
+        const data = await request(
+            "/admin/orders/" + encodeURIComponent(orderId)
+        );
+
+        if (version !== orderDetailVersion) return;
+
+        const order = data.order;
+        const card = element("div", undefined, "card");
+
+        card.append(
+            element("h2", "Заказ №" + order.id),
+            element("h2", money(order.price), "price")
+        );
+
+        const fields = [
+            ["Страна", order.country],
+            ["Тариф", order.tariff],
+            ["Статус", order.status === "test"
+                ? "Тестовый заказ" : order.status],
+            ["Дата оформления", order.created_at],
+            ["Покупатель", order.first_name || "—"],
+            ["Username", order.username
+                ? "@" + order.username : "—"],
+            ["Telegram ID", String(order.telegram_id)],
+            ["Оплата", "Не подключена"],
+            ["Выдача eSIM", "Не подключена"]
+        ];
+
+        fields.forEach(([label, value]) => {
+            const field = element(
+                "div", undefined, "detail-field"
+            );
+
+            field.append(
+                element("div", label, "detail-label"),
+                element("div", value, "detail-value")
+            );
+
+            card.append(field);
+        });
+
+        root.replaceChildren(card);
+
+    } catch (error) {
+        if (version !== orderDetailVersion) return;
+
+        root.replaceChildren(
+            element("div", error.message, "error")
+        );
+    }
+}
+    function renderOrders(orders){
     const query = $("orderSearch").value.trim().toLowerCase();
 
     orders = orders.filter(order =>
@@ -640,7 +762,21 @@ function renderOrders(orders){
     }
 
     orders.forEach(order => {
-        const card = element("div",undefined,"card order");
+        const card = element("div", undefined, "card order clickable-order");
+
+card.tabIndex = 0;
+card.setAttribute("role", "button");
+
+card.addEventListener("click", () => {
+    openOrderDetail(order.id);
+});
+
+card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openOrderDetail(order.id);
+    }
+});
         const row = element("div",undefined,"row");
 
         row.append(
@@ -883,6 +1019,7 @@ function renderUsers(users){
     });
 }
     async function load(){
+            closeOrderDetail();
     $("dashboard").hidden = true;
     $("adminNav").hidden = true;
     $("error").textContent = "";
@@ -954,6 +1091,7 @@ renderAnalytics();
 }
 
 function showTab(tab){
+        closeOrderDetail();
     document.querySelectorAll(".admin-page").forEach(page => {
         page.hidden = page.id !== "tab-" + tab;
     });
@@ -992,6 +1130,9 @@ $("userSearch").addEventListener("input", () => {
     $("analyticsPeriod").addEventListener("change", () => {
     renderAnalytics();
 });
+    $("closeOrderDetail").addEventListener(
+    "click", closeOrderDetail
+);
     load();
 </script>
 </body>
