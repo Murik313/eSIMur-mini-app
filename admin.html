@@ -532,6 +532,19 @@ main{
 >
 
 <div id="usersList"></div>
+    <div id="userDetail" hidden>
+
+    <button
+        id="closeUserDetail"
+        class="detail-back"
+        type="button"
+    >
+        ← Назад к клиентам
+    </button>
+
+    <div id="userDetailContent"></div>
+
+</div>
 </div>
 
 <div id="tab-system" class="admin-page" hidden>
@@ -802,7 +815,109 @@ card.addEventListener("keydown", event => {
     });
 }
 
-function renderUsers(users){
+let userDetailVersion = 0;
+
+function closeUserDetail() {
+    userDetailVersion++;
+    $("userDetail").hidden = true;
+    $("userDetailContent").replaceChildren();
+    $("usersList").hidden = false;
+}
+
+async function openUserDetail(telegramId) {
+    const version = ++userDetailVersion;
+    const root = $("userDetailContent");
+
+    $("usersList").hidden = true;
+    $("userDetail").hidden = false;
+
+    root.replaceChildren(
+        element("div", "Загрузка клиента...", "card")
+    );
+
+    window.scrollTo(0, 0);
+
+    try {
+        const data = await request(
+            "/admin/users/" + encodeURIComponent(telegramId)
+        );
+
+        if (version !== userDetailVersion) return;
+
+        const user = data.user;
+        const card = element("div", undefined, "card");
+
+        card.append(
+            element("h2", "👤 " + (user.first_name || "Клиент"))
+        );
+
+        const fields = [
+            ["Имя", user.first_name || "—"],
+            ["Username", user.username
+                ? "@" + user.username : "—"],
+            ["Telegram ID", String(user.telegram_id)],
+            ["Дата регистрации", user.created_at],
+            ["Количество заказов", String(data.orders_count)],
+            ["Оплачено", money(data.total_paid)]
+        ];
+
+        fields.forEach(([label, value]) => {
+            const field = element(
+                "div", undefined, "detail-field"
+            );
+
+            field.append(
+                element("div", label, "detail-label"),
+                element("div", value, "detail-value")
+            );
+
+            card.append(field);
+        });
+
+        root.replaceChildren(card);
+
+        root.append(element("h2", "📦 История заказов"));
+
+        if (!data.orders.length) {
+            root.append(element("p", "Заказов пока нет."));
+        }
+
+        data.orders.forEach(order => {
+            const button = element(
+                "button", undefined, "card order"
+            );
+
+            button.type = "button";
+            button.style.width = "100%";
+            button.style.textAlign = "left";
+
+            button.append(
+                element("strong", "Заказ №" + order.id),
+                element("p", order.country),
+                element("p", order.tariff),
+                element("p", money(order.price), "price"),
+                element("small", order.created_at),
+                element("p", order.status === "test"
+                    ? "Тестовый заказ" : order.status)
+            );
+
+            button.addEventListener("click", () => {
+                showTab("orders");
+                openOrderDetail(order.id);
+            });
+
+            root.append(button);
+        });
+
+    } catch (error) {
+        if (version !== userDetailVersion) return;
+
+        root.replaceChildren(
+            element("div", error.message, "error")
+        );
+    }
+}
+    function renderUsers(users){
     const query = $("userSearch").value.trim().toLowerCase();
     const root = $("usersList");
 
@@ -824,7 +939,23 @@ function renderUsers(users){
     }
 
     filtered.forEach(user => {
-        const card = element("div",undefined,"card order");
+        const card = element(
+    "div", undefined, "card order clickable-order"
+);
+
+card.tabIndex = 0;
+card.setAttribute("role", "button");
+
+card.addEventListener("click", () => {
+    openUserDetail(user.telegram_id);
+});
+
+card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openUserDetail(user.telegram_id);
+    }
+});
         const row = element("div",undefined,"row");
 
         row.append(
@@ -1020,6 +1151,7 @@ function renderUsers(users){
 }
     async function load(){
             closeOrderDetail();
+            closeUserDetail();
     $("dashboard").hidden = true;
     $("adminNav").hidden = true;
     $("error").textContent = "";
@@ -1092,6 +1224,7 @@ renderAnalytics();
 
 function showTab(tab){
         closeOrderDetail();
+        closeUserDetail();
     document.querySelectorAll(".admin-page").forEach(page => {
         page.hidden = page.id !== "tab-" + tab;
     });
@@ -1132,6 +1265,9 @@ $("userSearch").addEventListener("input", () => {
 });
     $("closeOrderDetail").addEventListener(
     "click", closeOrderDetail
+);
+    $("closeUserDetail").addEventListener(
+    "click", closeUserDetail
 );
     load();
 </script>
