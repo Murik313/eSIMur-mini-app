@@ -1295,6 +1295,168 @@ async function renderProfile(){
 
 
 
+
+function renderDeviceGuide(name,image){
+
+    const folders={
+        'iphone.png':'ios',
+        'samsung.png':'samsung',
+        'pixel.png':'pixel',
+        'android.png':'android'
+    };
+
+    const paths={
+        'iphone.png':'Настройки → Сотовая связь → Добавить eSIM',
+        'samsung.png':'Настройки → Подключения → Диспетчер SIM → Добавить eSIM',
+        'pixel.png':'Настройки → Сеть и интернет → SIM-карты → Добавить SIM',
+        'android.png':'Настройки → SIM-карты или Мобильная сеть → Добавить eSIM'
+    };
+
+    $('otherTitle').textContent='Установка eSIM';
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element(
+        'button','← Центр помощи','guide-back'
+    );
+
+    back.onclick=()=>{
+        renderSupport();
+        show('other');
+    };
+
+    const hero=element('div',undefined,'guide-hero');
+
+    const phone=document.createElement('img');
+    phone.src='./images/'+image;
+    phone.alt=name;
+
+    const info=element('div');
+
+    info.append(
+        element('span','ESIMUR HELP CENTER','help-badge'),
+        element('h2',name),
+        element('small','Пошаговая инструкция')
+    );
+
+    hero.append(phone,info);
+
+    const warning=element(
+        'div',
+        'Перед установкой подключитесь к Wi-Fi. Проверьте совместимость устройства и условия активации тарифа.',
+        'guide-warning'
+    );
+
+    const tabs=element('div',undefined,'guide-tabs');
+    const content=element('div');
+
+    const steps={
+        qr:[
+            'Откройте '+paths[image]+'.',
+            'Выберите установку через QR-код.',
+            'Отсканируйте QR-код вашей eSIM.',
+            'Подтвердите добавление eSIM.',
+            'Назовите новую SIM-карту eSIMur.',
+            'Активируйте её согласно условиям тарифа.'
+        ],
+        manual:[
+            'Откройте '+paths[image]+'.',
+            'Выберите ручной ввод данных, если он доступен.',
+            'Введите адрес SM-DP+ и код активации, полученные при покупке.',
+            'Введите код подтверждения, если он требуется.',
+            'Подтвердите установку eSIM.'
+        ],
+        internet:[
+            'Откройте настройки SIM-карт.',
+            'Включите туристическую eSIM согласно условиям тарифа.',
+            'Выберите eSIMur для мобильного интернета.',
+            'Отключите автоматическое переключение мобильных данных, если оно доступно.',
+            'Включите роуминг данных для eSIMur, если этого требует тариф.',
+            'При необходимости настройте APN по инструкции поставщика.',
+            'Проверьте подключение к интернету.'
+        ]
+    };
+
+    function selectGuideTab(key){
+
+        content.replaceChildren();
+
+        tabs.querySelectorAll('button').forEach(b=>{
+            const active=b.dataset.guide===key;
+            b.classList.toggle('active',active);
+            b.setAttribute('aria-pressed',String(active));
+        });
+
+        if(key==='qr'){
+
+            const illustration=document.createElement('img');
+
+            illustration.src='./images/'
+                +folders[image]+'/qr-guide.png';
+
+            illustration.alt='Иллюстрация установки eSIM на '+name;
+            illustration.className='guide-image';
+
+            content.append(
+                illustration,
+                element(
+                    'small',
+                    'Иллюстрация интерфейса. QR-код демонстрационный.',
+                    'guide-caption'
+                )
+            );
+        }
+
+        steps[key].forEach((text,index)=>{
+
+            const row=element('div',undefined,'guide-step');
+
+            row.append(
+                element('span',String(index+1),'guide-number'),
+                element('p',text)
+            );
+
+            content.append(row);
+        });
+    }
+
+    [
+        ['QR-код','qr'],
+        ['Вручную','manual'],
+        ['Интернет','internet']
+    ].forEach(([label,key])=>{
+
+        const button=element('button',label);
+
+        button.dataset.guide=key;
+        button.onclick=()=>selectGuideTab(key);
+
+        tabs.append(button);
+    });
+
+    root.append(
+        back,
+        hero,
+        warning,
+        tabs,
+        content,
+        element(
+            'small',
+            'Названия настроек могут отличаться в зависимости от модели и версии системы. Не удаляйте установленную eSIM без необходимости.',
+            'guide-caption'
+        ),
+        element(
+            'p',
+            'eSIMur Help Center · 2026',
+            'help-footer'
+        )
+    );
+
+    selectGuideTab('qr');
+    show('other');
+}
+
 function renderSupport(){
     $('otherTitle').textContent='Центр помощи';
 
