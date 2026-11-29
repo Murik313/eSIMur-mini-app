@@ -1463,16 +1463,6 @@ function renderSupport(){
     const root=$('otherText');
     root.replaceChildren();
 
-    const helpUrl='https://esimur.com/instructions.html';
-
-    function openHelp(){
-        if(tg && typeof tg.openLink==='function'){
-            tg.openLink(helpUrl);
-        }else{
-            window.open(helpUrl,'_blank','noopener,noreferrer');
-        }
-    }
-
     const hero=element('div',undefined,'help-hero');
 
     hero.append(
@@ -1512,22 +1502,13 @@ function renderSupport(){
             element('span','Подробнее →')
         );
 
-        card.onclick=openHelp;
+        card.onclick=()=>renderDeviceGuide(name,image);
 
         grid.append(card);
     });
 
     root.append(grid);
 
-    const guide=element(
-        'button',
-        'Все инструкции по установке →',
-        'help-action'
-    );
-
-    guide.onclick=openHelp;
-
-    root.append(guide);
 
     root.append(
         element('h2','Полезная информация','help-heading')
