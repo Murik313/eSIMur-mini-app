@@ -1191,42 +1191,103 @@ async function renderProfile(){
 }
 
 
+
 function renderSupport(){
-    $('otherTitle').textContent='Поддержка';
+    $('otherTitle').textContent='Центр помощи';
 
     const root=$('otherText');
     root.replaceChildren();
 
-    const hero=element('div',undefined,'hero');
+    const helpUrl='https://esimur.com/instructions.html';
+
+    function openHelp(){
+        if(tg && typeof tg.openLink==='function'){
+            tg.openLink(helpUrl);
+        }else{
+            window.open(helpUrl,'_blank','noopener,noreferrer');
+        }
+    }
+
+    const hero=element('div',undefined,'help-hero');
 
     hero.append(
-        element('small','ESIMUR SUPPORT'),
-        element('h2','🎧 Чем можем помочь?'),
-        element('p','Помощь с подключением и использованием eSIM')
+        element('span','ESIMUR HELP CENTER','help-badge'),
+        element('h2','Всегда на связи.'),
+        element('p','Поможем установить eSIM и подключиться к интернету в любой точке мира.')
     );
 
     root.append(hero);
 
+    root.append(
+        element('h2','Выберите своё устройство','help-heading')
+    );
+
+    const grid=element('div',undefined,'help-grid');
+
+    const devices=[
+        ['Apple iPhone','Инструкция iOS','iphone.png'],
+        ['Samsung Galaxy','Инструкция One UI','samsung.png'],
+        ['Google Pixel','Инструкция Android','pixel.png'],
+        ['Другие Android','Универсальная инструкция','android.png']
+    ];
+
+    devices.forEach(([name,description,image])=>{
+        const card=element('button',undefined,'help-device');
+
+        const img=document.createElement('img');
+
+        img.src='https://esimur.com/images/'+image;
+        img.alt=name;
+        img.loading='lazy';
+
+        card.append(
+            img,
+            element('strong',name),
+            element('small',description),
+            element('span','Подробнее →')
+        );
+
+        card.onclick=openHelp;
+
+        grid.append(card);
+    });
+
+    root.append(grid);
+
+    const guide=element(
+        'button',
+        'Все инструкции по установке →',
+        'help-action'
+    );
+
+    guide.onclick=openHelp;
+
+    root.append(guide);
+
+    root.append(
+        element('h2','Полезная информация','help-heading')
+    );
+
     const items=[
         [
-            '💬 Связаться с поддержкой',
-            'Служба поддержки готовится к запуску.'
-        ],
-        [
-            '📱 Как установить eSIM',
-            'После подключения поставщика инструкция появится в разделе «Мои eSIM».'
-        ],
-        [
-            '❓ Что такое eSIM?',
+            '📱 Что такое eSIM?',
             'eSIM — цифровая SIM-карта, которая работает без физической SIM-карты.'
         ],
         [
-            '🌍 Когда появятся реальные тарифы?',
-            'После подключения поставщика и платёжной системы.'
+            '✓ Совместимость устройств',
+            'Перед покупкой проверьте поддержку eSIM в настройках телефона или на сайте производителя.'
         ],
         [
-            '✓ Совместимость устройств',
-            'Проверьте поддержку eSIM в настройках телефона или на сайте производителя.'
+            '🌐 Интернет не работает?',
+            'Проверьте выбранную SIM-карту для мобильного интернета и настройки согласно инструкции вашего тарифа.'
+        ],
+        [
+            '💬 Связаться с поддержкой',
+            'Служба поддержки eSIMur готовится к запуску.'
+        ],
+        [
+            '🛡 Безопасность',
+            'Не передавайте QR-код вашей eSIM другим людям.'
         ]
     ];
 
@@ -1240,6 +1301,10 @@ function renderSupport(){
 
         root.append(item);
     });
+
+    root.append(
+        element('p','eSIMur Help Center · 2026','help-footer')
+    );
 }
 
 $('region').add(new Option('Все регионы',''));
