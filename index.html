@@ -494,11 +494,25 @@ nav button.active span{
 
 .help-illustration{
     display:block;
-    width:100%;
-    max-height:280px;
-    object-fit:contain;
-    margin-top:18px;
-    border-radius:18px;
+    width:calc(100% + 48px);
+    max-width:none;
+    max-height:none;
+    height:auto;
+    object-fit:cover;
+    margin:0 -24px -30px;
+    border-radius:0 0 27px 27px;
+
+    -webkit-mask-image:linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 30%
+    );
+
+    mask-image:linear-gradient(
+        to bottom,
+        transparent 0%,
+        black 30%
+    );
 }
 
 .help-heading{
