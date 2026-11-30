@@ -1472,6 +1472,12 @@ function renderSupport(){
         element('p','Поможем установить eSIM и подключиться к интернету в любой точке мира.')
     );
 
+        const illustration=document.createElement('img');
+    illustration.src='./images/help-banner.png';
+    illustration.alt='eSIMur — всегда на связи';
+    illustration.className='help-illustration';
+
+    hero.append(illustration);
     root.append(hero);
 
     root.append(
