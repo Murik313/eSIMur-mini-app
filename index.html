@@ -1413,11 +1413,18 @@ async function loadCountryBanner(c, root){
         photo.onload=()=>{
             banner.prepend(photo);
 
-            const credit=element(
-                'div',
-                'Фото: '+image.author+' · ',
-                'country-credit'
-            );
+          const credit=element(
+    'details',
+    undefined,
+    'country-credit'
+);
+
+credit.append(
+    element('summary','О фотографии'),
+    element('div',image.title||''),
+    element('div','Фото: '+image.author),
+    element('div','Изображение кадрировано')
+);
 
             const license=element('a',image.license);
             license.href=image.license_url;
