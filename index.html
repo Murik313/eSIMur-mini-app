@@ -1299,52 +1299,86 @@ function createTariffFilters(plans,onChange){
 
     return root;
 }
-    function openCountry(c){
-show('detail');
 
-$('countryTitle').textContent=c.flag+' '+c.name;
-$('plans').replaceChildren();
+function openCountry(c){
+    show('detail');
 
-const plans=countryTariffs(c.code);
+    $('countryTitle').textContent=c.flag+' '+c.name;
 
-$('status').textContent=!catalogReady
-?'Каталог пока недоступен.'
-:plans.length
-?'Тестовые тарифы. Оплата отключена.'
-:'Тарифы появятся после подключения поставщика.';
+    const root=$('plans');
+    root.replaceChildren();
 
+    const plans=countryTariffs(c.code);
 
-plans.forEach(t=>{
-    const card=element('div',undefined,'tariff-card');
+    $('status').textContent=!catalogReady
+        ?'Каталог пока недоступен.'
+        :plans.length
+        ?'Тестовые тарифы. Оплата отключена.'
+        :'Тарифы появятся после подключения поставщика.';
 
-    const data=t.data.toLowerCase()==='unlimited'
-        ?'Безлимитный интернет'
-        :t.data;
+    if(!plans.length)return;
 
-    card.append(
-        element('small','ТАРИФ ESIMUR','tariff-label'),
-        element('h2',data,'tariff-data'),
-        element('p','📅 Срок действия: '+t.days+' дн.'),
-        element('p','📱 Цифровая eSIM'),
-        element('div',money(t.price),'tariff-price')
+    const count=element('p','','filter-count');
+    const list=element('div');
+
+    function renderPlans(filtered){
+
+        list.replaceChildren();
+
+        count.textContent='Найдено тарифов: '+filtered.length;
+
+        if(!filtered.length){
+            list.append(
+                element('div',
+                    'Нет тарифов с выбранными параметрами. Измените фильтры.',
+                    'note'
+                )
+            );
+            return;
+        }
+
+        filtered.forEach(t=>{
+
+            const card=element('div',undefined,'tariff-card');
+
+            const data=t.data.toLowerCase()==='unlimited'
+                ?'Безлимитный интернет'
+                :t.data;
+
+            card.append(
+                element('small','ТАРИФ ESIMUR','tariff-label'),
+                element('h2',data,'tariff-data'),
+                element('p','📅 Срок действия: '+t.days+' дн.'),
+                element('p','📱 Цифровая eSIM'),
+                element('div',money(t.price),'tariff-price')
+            );
+
+            const button=element(
+                'button','Выбрать тариф','primary'
+            );
+
+            button.onclick=()=>confirmOrder(t);
+
+            card.append(
+                button,
+                element('small',
+                    'Тестовый режим · Оплата отключена',
+                    'tariff-note'
+                )
+            );
+
+            list.append(card);
+        });
+    }
+
+    root.append(
+        createTariffFilters(plans,renderPlans),
+        count,
+        list
     );
 
-    const button=element(
-        'button','Выбрать тариф','primary'
-    );
-
-    button.onclick=()=>confirmOrder(t);
-
-    card.append(
-        button,
-        element('small','Тестовый режим · Оплата отключена','tariff-note')
-    );
-
-    $('plans').append(card);
-});
-
+    renderPlans([...plans].sort((a,b)=>a.price-b.price));
 }
-
 
 function confirmOrder(t){
     $('plans').replaceChildren();
