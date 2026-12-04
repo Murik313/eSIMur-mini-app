@@ -1780,6 +1780,22 @@ async function renderProfile(){
         root.append(button);
     });
 
+
+    const management=element(
+        'button',
+        '⚙️ Управление eSIMur →',
+        'profile-link'
+    );
+
+    management.hidden=true;
+    management.style.display='none';
+
+    management.onclick=()=>{
+        window.location.href='./pricing.html';
+    };
+
+    root.append(management);
+
     const about=element('details',undefined,'support-card');
 
     about.append(

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eSIMur Business — Ценообразование</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#e8eef8;font:15px system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:26px;margin:0}
+h2{font-size:19px;margin-top:0}
+small,.muted{color:#94a3b8}
+.badge{background:#493719;color:#fbbf24;padding:8px 12px;border-radius:20px}
+.card{background:#131e30;border:1px solid #26354b;border-radius:18px;padding:22px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.metric{font-size:30px;font-weight:700;margin-top:8px}
+label{display:block;color:#aabbd1;margin:14px 0 7px}
+input,select,button{font:inherit;border-radius:10px;padding:12px}
+input,select{width:100%;background:#0b1424;color:#fff;border:1px solid #34445e}
+button{border:0;cursor:pointer;background:#2563eb;color:white;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.secondary{background:#25344b}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #26354b}
+th{color:#94a3b8;font-size:13px}
+.green{color:#4ade80}
+.red{color:#fb7185}
+@media(max-width:650px){
+main{padding:14px}
+.grid{grid-template-columns:1fr}
+h1{font-size:21px}
+.card{padding:16px}
+}
+
+@media(max-width:650px){
+    main{padding:12px}
+    header{gap:10px;flex-wrap:wrap}
+    h1{font-size:21px}
+    h2{font-size:18px}
+    .card{padding:16px;margin-bottom:14px;min-width:0}
+    .grid{gap:12px}
+    .metric{font-size:25px}
+    input,select,button{font-size:16px;min-height:48px}
+    input[type=checkbox]{min-height:0;width:22px;height:22px}
+    .actions{flex-direction:column}
+    .actions button{width:100%}
+    .scroll{max-width:100%;overflow-x:auto}
+    th,td{padding:10px;font-size:13px}
+    #history{overflow-wrap:anywhere}
+    .badge{font-size:12px}
+}
+</style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<main>
+<a href="./index.html" style="
+display:inline-flex;
+align-items:center;
+min-height:44px;
+color:#93c5fd;
+text-decoration:none;
+margin-bottom:16px;
+font-weight:600">
+← Вернуться в Mini App
+</a>
+
+<header>
+<div>
+<h1>eSIMur Business</h1>
+<small>Управление ценообразованием</small>
+</div>
+<span class="badge">SANDBOX</span>
+</header>
+
+<div class="grid">
+<section class="card">
+<small>Тарифы ALO</small>
+<div class="metric">1 605</div>
+</section>
+<section class="card">
+<small>Режим работы</small>
+<div class="metric green">Тестовый</div>
+</section>
+</div>
+
+<section class="card">
+<h2>Настройки ценообразования</h2>
+    <label>Авторизация через Telegram</label>
+    <p class="muted">Доступ только для администратора</p>
+    <label><input id="enabled" type="checkbox"
+    style="width:auto"> Активировать правило</label>
+    <p id="status" class="muted"></p>
+<div class="grid">
+<div>
+<label>Область применения</label>
+<select id="scope">
+<option value="global">Все тарифы</option>
+<option value="country">Отдельная страна</option>
+<option value="tariff">Отдельный тариф</option>
+</select>
+</div>
+<div>
+<label>Страна или идентификатор тарифа</label>
+<input id="target" value="*" disabled>
+</div>
+<div>
+<label>Режим ценообразования</label>
+<select id="mode">
+<option value="markup">Процентная наценка</option>
+<option value="fixed" disabled>Фиксированная цена</option>
+</select>
+</div>
+<div>
+<label>Наценка, %</label>
+<input id="markup" type="number" min="0" max="1000" value="50">
+</div>
+<div>
+<label>Фиксированная цена, ₽</label>
+<input id="fixed" type="number" min="1" disabled>
+</div>
+<div>
+<label>Округление</label>
+<select id="rounding">
+<option value="ruble">До целого рубля</option>
+<option value="9">Цена заканчивается на 9</option>
+<option value="99">Цена заканчивается на 99</option>
+</select>
+</div>
+<div>
+<label>Расчётная комиссия, %</label>
+<input id="commission" type="number" min="0" max="100" step="0.01" value="0">
+</div>
+<div>
+<label>Минимальная прибыль, ₽</label>
+<input id="minimum" type="number" min="0" value="0">
+</div>
+</div>
+
+<div class="actions">
+<button id="preview">Предварительный расчёт</button>
+<button id="save" disabled>Сохранить правило</button>
+</div>
+<p class="muted">Тестовый режим. Перед сохранением выполните расчёт.</p>
+</section>
+
+<section class="card">
+<h2>Предварительный просмотр</h2>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>Тариф</th>
+<th>Закупка</th>
+<th>Новая цена</th>
+<th>Комиссия</th>
+<th>Остаток</th>
+<th>Статус</th>
+</tr>
+</thead>
+<tbody id="results"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>История изменений</h2>
+<div id="history"></div>
+</section>
+</main>
+
+<script>
+const el=id=>document.getElementById(id);
+
+el("scope").onchange=()=>{
+ const global=el("scope").value==="global";
+ el("target").disabled=global;
+ el("target").value=global?"*":"";
+ const tariff=el("scope").value==="tariff";
+ el("mode").options[1].disabled=!tariff;
+ if(!tariff)el("mode").value="markup";
+ el("mode").onchange();
+};
+
+el("mode").onchange=()=>{
+ const fixed=el("mode").value==="fixed";
+ el("fixed").disabled=!fixed;
+ el("markup").disabled=fixed;
+ el("rounding").disabled=fixed;
+};
+
+el("preview").onclick=()=>{
+ const markup=Number(el("markup").value);
+ const commission=Number(el("commission").value);
+ const minimum=Number(el("minimum").value);
+ const fixed=el("mode").value==="fixed";
+ const fixedPrice=Number(el("fixed").value);
+
+ if(markup<0||markup>1000||commission<0||
+ commission>100||minimum<0||
+ (fixed&&(!Number.isInteger(fixedPrice)||fixedPrice<1))){
+ alert("Проверьте настройки");
+ return;
+ }
+
+ el("results").innerHTML=[54,100,203,405].map((cost,i)=>{
+ let price=Math.ceil(cost*(1+markup/100));
+ const rounding=el("rounding").value;
+ if(rounding==="9")price=Math.ceil((price+1)/10)*10-1;
+ if(rounding==="99")price=Math.ceil((price+1)/100)*100-1;
+ if(fixed)price=fixedPrice;
+
+ const fee=Math.ceil(price*commission)/100;
+ const profit=price-cost-fee;
+ const ok=profit>=minimum;
+
+ return `<tr>
+ <td>Демо-тариф ${i+1}</td>
+ <td>${cost} ₽</td>
+ <td>${price} ₽</td>
+ <td>${fee.toFixed(2)} ₽</td>
+ <td>${profit.toFixed(2)} ₽</td>
+ <td class="${ok?'green':'red'}">${ok?'OK':'Ниже минимума'}</td>
+ </tr>`;
+ }).join("");
+};
+
+el("preview").click();
+</script>
+
+<script>
+const base = "http://127.0.0.1:8004/admin/pricing";
+let approved = null;
+
+async function api(path, method="GET", body=null){
+ const r = await fetch(base+path,{
+  method,
+  cache:"no-store",
+  headers:{
+   "Content-Type":"application/json",
+   "X-Telegram-Init-Data":window.Telegram?.WebApp?.initData || ""
+  },
+  ...(body===null?{}:{body:JSON.stringify(body)})
+ });
+ if(!r.ok)throw new Error("API: "+r.status);
+ return r.json();
+}
+
+function rule(){
+ return {
+  scope:el("scope").value,
+  target:el("target").value.trim(),
+  markup_bps:Math.round(Number(el("markup").value)*100),
+  rounding:el("rounding").value,
+  enabled:el("enabled").checked,
+  pricing_mode:el("mode").value,
+  fixed_price_kopecks:el("mode").value==="fixed"
+   ?Math.round(Number(el("fixed").value)*100):null,
+  commission_bps:Math.round(Number(el("commission").value)*100),
+  minimum_profit_kopecks:Math.round(Number(el("minimum").value)*100)
+ };
+}
+
+function money(n){
+ return (n/100).toFixed(2)+" ₽";
+}
+
+function invalidate(){
+ approved=null;
+ el("save").disabled=true;
+}
+
+document.addEventListener("input",invalidate);
+document.addEventListener("change",invalidate);
+
+el("preview").onclick=async()=>{
+ invalidate();
+ try{
+  const current=rule();
+  const result=await api("/preview-exact","POST",current);
+  el("results").replaceChildren();
+
+  for(const item of result.data){
+   const tr=document.createElement("tr");
+   const values=[
+    item.title,
+    money(item.purchase_kopecks),
+    money(item.sale_kopecks),
+    money(item.commission_kopecks),
+    money(item.profit_before_tax_kopecks),
+    item.minimum_profit_met?"OK":"Ниже минимума"
+   ];
+   for(const value of values){
+    const td=document.createElement("td");
+    td.textContent=value;
+    tr.appendChild(td);
+   }
+   el("results").appendChild(tr);
+  }
+
+  approved=JSON.stringify(current);
+  el("save").disabled=false;
+  el("status").textContent="Изменится тарифов: "+result.count;
+ }catch(e){
+  el("status").textContent=e.message;
+ }
+};
+
+el("save").onclick=async()=>{
+ if(approved!==JSON.stringify(rule()))return;
+ if(!confirm("Сохранить тестовое правило?"))return;
+ invalidate();
+ try{
+  await api("/rules","POST",rule());
+  el("status").textContent="Правило сохранено";
+  await history();
+ }catch(e){
+  el("status").textContent=e.message;
+ }
+};
+
+async function history(){
+ const result=await api("/history");
+ const entries=Array.isArray(result)?result:
+  (result.data||result.history||[]);
+ el("history").replaceChildren();
+
+ for(const item of entries){
+  const p=document.createElement("p");
+  p.textContent="#"+item.id+" | "+item.scope+
+   " | "+item.target+" | "+item.created_at;
+  const button=document.createElement("button");
+  button.textContent="Отменить изменение";
+  button.className="secondary";
+  button.onclick=async()=>{
+   if(!confirm("Отменить тестовое изменение?"))return;
+   invalidate();
+   try{
+    await api("/history/"+item.id+"/rollback","POST");
+    el("status").textContent="Изменение отменено";
+    await history();
+   }catch(e){
+    el("status").textContent=e.message;
+   }
+  };
+  p.appendChild(document.createTextNode(" "));
+  p.appendChild(button);
+  el("history").appendChild(p);
+ }
+}
+
+document.addEventListener("DOMContentLoaded",()=>{
+ history().catch(e=>el("status").textContent=e.message);
+});
+
+el("results").replaceChildren();
+</script>
+</body>
+</html>
