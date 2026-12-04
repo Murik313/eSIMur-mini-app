@@ -1796,6 +1796,19 @@ async function renderProfile(){
 
     root.append(management);
 
+    api('/admin/pricing/access')
+        .then(result=>{
+            if(result.is_admin===true){
+                management.hidden=false;
+                management.style.display='';
+            }
+        })
+        .catch(()=>{
+            management.hidden=true;
+            management.style.display='none';
+        });
+
+
     const about=element('details',undefined,'support-card');
 
     about.append(
