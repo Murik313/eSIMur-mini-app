@@ -57,7 +57,7 @@ h1{font-size:21px}
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
-<main>
+<main id="admin-panel" style="display:none">
 <a href="./index.html" style="
 display:inline-flex;
 align-items:center;
@@ -193,43 +193,7 @@ el("mode").onchange=()=>{
  el("rounding").disabled=fixed;
 };
 
-el("preview").onclick=()=>{
- const markup=Number(el("markup").value);
- const commission=Number(el("commission").value);
- const minimum=Number(el("minimum").value);
- const fixed=el("mode").value==="fixed";
- const fixedPrice=Number(el("fixed").value);
 
- if(markup<0||markup>1000||commission<0||
- commission>100||minimum<0||
- (fixed&&(!Number.isInteger(fixedPrice)||fixedPrice<1))){
- alert("Проверьте настройки");
- return;
- }
-
- el("results").innerHTML=[54,100,203,405].map((cost,i)=>{
- let price=Math.ceil(cost*(1+markup/100));
- const rounding=el("rounding").value;
- if(rounding==="9")price=Math.ceil((price+1)/10)*10-1;
- if(rounding==="99")price=Math.ceil((price+1)/100)*100-1;
- if(fixed)price=fixedPrice;
-
- const fee=Math.ceil(price*commission)/100;
- const profit=price-cost-fee;
- const ok=profit>=minimum;
-
- return `<tr>
- <td>Демо-тариф ${i+1}</td>
- <td>${cost} ₽</td>
- <td>${price} ₽</td>
- <td>${fee.toFixed(2)} ₽</td>
- <td>${profit.toFixed(2)} ₽</td>
- <td class="${ok?'green':'red'}">${ok?'OK':'Ниже минимума'}</td>
- </tr>`;
- }).join("");
-};
-
-el("preview").click();
 </script>
 
 <script>
@@ -353,8 +317,16 @@ async function history(){
  }
 }
 
-document.addEventListener("DOMContentLoaded",()=>{
- history().catch(e=>el("status").textContent=e.message);
+document.addEventListener("DOMContentLoaded",async()=>{
+ try{
+  const access=await api("/access");
+  if(access.is_admin!==true)throw new Error("Access denied");
+  el("admin-panel").style.display="";
+  await history();
+ }catch(e){
+  el("admin-panel").style.display="none";
+  alert("Доступ разрешён только администратору");
+ }
 });
 
 el("results").replaceChildren();
