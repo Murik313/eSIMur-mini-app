@@ -1130,6 +1130,32 @@ html[data-theme="light"] #theme-toggle {
     border-color:#E4DFD6;
 }
 
+
+/* Language switch */
+.header-actions {
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+#language-toggle {
+    width:44px;
+    height:44px;
+    padding:0;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    background:#142236;
+    border:1px solid #293d55;
+    font-size:13px;
+    font-weight:800;
+    color:#38BDF8;
+}
+html[data-theme="light"] #language-toggle {
+    background:#FFFDF8;
+    border-color:#E4DFD6;
+    color:#007DA8;
+}
+
 </style>
 
 </head>
@@ -1138,8 +1164,12 @@ html[data-theme="light"] #theme-toggle {
 
 <header class="brand-header">
     <h1>eSIMur</h1>
+    <div class="header-actions">
+    <button id="language-toggle" type="button"
+        aria-label="Change language">RU</button>
     <button id="theme-toggle" type="button"
         aria-label="Включить светлую тему">☀️</button>
+    </div>
 </header>
 <script>
 (function(){
@@ -1250,6 +1280,214 @@ html[data-theme="light"] #theme-toggle {
 
 
 <script>
+
+const translations = {
+    'Главная': 'Home',
+    'Мои eSIM': 'My eSIMs',
+    'Поддержка': 'Support',
+    'Профиль': 'Profile',
+    'Добро пожаловать!': 'Welcome!',
+    'Весь мир на связи 🌍': 'Stay connected worldwide 🌍',
+    'Мобильный интернет для путешествий': 'Mobile internet for travel',
+    'Тестовый режим · Оплата отключена': 'Test mode · Payments disabled',
+    'Популярные направления': 'Popular destinations',
+    'Найти страну…': 'Find a country…',
+    'Поиск страны': 'Search countries',
+    'Регион': 'Region',
+    'Все регионы': 'All regions',
+    '← Все страны': '← All countries',
+    'Европа': 'Europe',
+    'Азия': 'Asia',
+    'Ближний Восток': 'Middle East',
+    'Африка': 'Africa',
+    'Северная Америка': 'North America',
+    'Южная Америка': 'South America',
+    'Океания': 'Oceania'
+};
+
+let appLanguage = 'ru';
+
+try {
+    if(localStorage.getItem('esimur-language') === 'en'){
+        appLanguage = 'en';
+    }
+} catch(e){}
+
+document.documentElement.lang = appLanguage;
+
+function tr(text){
+    return appLanguage === 'en'
+        ? (translations[text] ?? text)
+        : text;
+}
+
+const languageButton = document.getElementById('language-toggle');
+
+languageButton.textContent = appLanguage.toUpperCase();
+
+languageButton.setAttribute('aria-label',
+    appLanguage === 'ru'
+        ? 'Switch to English'
+        : 'Переключить на русский');
+
+languageButton.onclick = () => {
+    const next = appLanguage === 'ru' ? 'en' : 'ru';
+    try {
+        localStorage.setItem('esimur-language',next);
+        location.reload();
+    } catch(e){
+        appLanguage = next;
+        languageButton.textContent = next.toUpperCase();
+        document.documentElement.lang = next;
+    }
+};
+
+Object.assign(translations, {
+    "Подключение к серверу…": "Connecting to server…",
+    "● Сервер подключён": "● Server connected",
+    "Не удалось загрузить тарифы": "Unable to load plans",
+    "Некорректный каталог": "Invalid catalog",
+    "Направления: ": "Destinations: ",
+    "Ничего не найдено": "No results found",
+    "от ": "from ",
+    "Уточняется": "Coming soon",
+    "Привет, ": "Hello, ",
+    "Сбросить": "Reset",
+    "Фильтры тарифов": "Plan filters",
+    "Каталог пока недоступен.": "Catalog is currently unavailable.",
+    "Тестовые тарифы. Оплата отключена.": "Test plans. Payments disabled.",
+    "Тарифы появятся после подключения поставщика.": "Plans will be available once the provider is connected.",
+    "Найдено тарифов: ": "Plans found: ",
+    "Нет тарифов с выбранными параметрами. Измените фильтры.": "No matching plans. Change your filters.",
+    "Безлимитный интернет": "Unlimited data",
+    "Безлимит": "Unlimited",
+    "ТАРИФ ESIMUR": "ESIMUR PLAN",
+    "📅 Срок действия: ": "📅 Validity: ",
+    " дн.": " days",
+    "📱 Цифровая eSIM": "📱 Digital eSIM",
+    "Выбрать тариф": "Select plan",
+    "О фотографии": "About the photo",
+    "Фото: ": "Photo: ",
+    "Изображение кадрировано": "Image cropped",
+    "Оригинал": "Original",
+    "Откройте приложение через Telegram.": "Open the app in Telegram.",
+    "Авторизация недоступна. Закройте и заново откройте приложение.": "Authorization unavailable. Close and reopen the app.",
+    "Ошибка сервера: ": "Server error: "
+});
+
+Object.assign(translations, {
+    "Загрузка заказов…": "Loading orders…",
+    "Некорректный список заказов": "Invalid order list",
+    "Личный кабинет eSIMur": "Your eSIMur account",
+    "Ваши eSIM": "Your eSIMs",
+    "Управляйте интернетом в путешествиях": "Manage your internet while travelling",
+    "Активные eSIM": "Active eSIMs",
+    "Тестовые заказы": "Test orders",
+    "У вас пока нет заказов.": "You have no orders yet.",
+    "Заказ №": "Order #",
+    "Стоимость: ": "Price: ",
+    "Статус: ": "Status: ",
+    "Тестовый заказ": "Test order",
+    "Установка пока недоступна": "Installation is not available yet",
+    "Поставщик eSIM ещё не подключён": "eSIM provider is not connected yet",
+    "+ Выбрать новую eSIM": "+ Choose a new eSIM",
+    "Загрузка профиля…": "Loading profile…",
+    "Не удалось подтвердить авторизацию Telegram.": "Unable to verify Telegram authorization.",
+    "Пользователь": "User",
+    "✓ Аккаунт подтверждён": "✓ Account verified",
+    "Мои заказы": "My orders",
+    "📱 Мои eSIM": "📱 My eSIMs",
+    "🎧 Поддержка": "🎧 Support",
+    "ℹ️ О сервисе eSIMur": "ℹ️ About eSIMur",
+    "Мобильный интернет для путешествий. Сервис работает в тестовом режиме.": "Mobile internet for travel. The service is currently in test mode."
+});
+
+Object.assign(translations, {
+    "Оформление заказа": "Checkout",
+    "Проверьте выбранный тариф": "Review your selected plan",
+    "ВАШ ЗАКАЗ": "YOUR ORDER",
+    "🌐 Интернет": "🌐 Mobile data",
+    "📅 Срок действия": "📅 Validity",
+    "📱 Тип SIM": "📱 SIM type",
+    "Итого": "Total",
+    "🛡 Тестовый заказ": "🛡 Test order",
+    "Деньги не списываются.": "No money will be charged.",
+    "Создать тестовый заказ": "Create test order",
+    "← Вернуться к тарифам": "← Back to plans",
+    "Создание заказа…": "Creating order…",
+    " создан": " created",
+    "Заказ создан": "Order created",
+    "Повторить": "Try again"
+});
+
+Object.assign(translations, {
+    "Все": "All",
+    "Объём интернета": "Data allowance",
+    "Срок действия": "Validity",
+    "Сортировка тарифов": "Sort plans",
+    "Сначала дешевле": "Lowest price first",
+    "Сначала дороже": "Highest price first"
+});
+
+Object.assign(translations, {
+    "Центр помощи": "Help Center",
+    "Всегда на связи.": "Always connected.",
+    "Поможем установить eSIM и подключиться к интернету в любой точке мира.": "We help you install your eSIM and get connected worldwide.",
+    "eSIMur — всегда на связи": "eSIMur — always connected",
+    "Выберите своё устройство": "Choose your device",
+    "Инструкция iOS": "iOS guide",
+    "Инструкция One UI": "One UI guide",
+    "Инструкция Android": "Android guide",
+    "Другие Android": "Other Android devices",
+    "Универсальная инструкция": "General installation guide",
+    "Подробнее →": "Learn more →",
+    "Полезная информация": "Useful information",
+    "📱 Что такое eSIM?": "📱 What is an eSIM?",
+    "eSIM — цифровая SIM-карта, которая работает без физической SIM-карты.": "An eSIM is a digital SIM that works without a physical SIM card.",
+    "✓ Совместимость устройств": "✓ Device compatibility",
+    "Перед покупкой проверьте поддержку eSIM в настройках телефона или на сайте производителя.": "Before purchasing, check eSIM compatibility in your phone settings or on the manufacturer's website.",
+    "🌐 Интернет не работает?": "🌐 Internet not working?",
+    "Проверьте выбранную SIM-карту для мобильного интернета и настройки согласно инструкции вашего тарифа.": "Check your selected mobile data SIM and settings according to your plan instructions.",
+    "💬 Связаться с поддержкой": "💬 Contact support",
+    "Служба поддержки eSIMur готовится к запуску.": "eSIMur support is preparing to launch.",
+    "🛡 Безопасность": "🛡 Security",
+    "Не передавайте QR-код вашей eSIM другим людям.": "Do not share your eSIM QR code with anyone."
+});
+
+Object.assign(translations, {
+    "Установка eSIM": "eSIM installation",
+    "← Центр помощи": "← Help Center",
+    "Пошаговая инструкция": "Step-by-step guide",
+    "Настройки → Сотовая связь → Добавить eSIM": "Settings → Cellular → Add eSIM",
+    "Настройки → Подключения → Диспетчер SIM → Добавить eSIM": "Settings → Connections → SIM manager → Add eSIM",
+    "Настройки → Сеть и интернет → SIM-карты → Добавить SIM": "Settings → Network & internet → SIMs → Add SIM",
+    "Настройки → SIM-карты или Мобильная сеть → Добавить eSIM": "Settings → SIM cards or Mobile network → Add eSIM",
+    "Перед установкой подключитесь к Wi-Fi. Проверьте совместимость устройства и условия активации тарифа.": "Connect to Wi-Fi before installation. Check device compatibility and your plan activation requirements.",
+    "Откройте ": "Open ",
+    "Выберите установку через QR-код.": "Choose installation using a QR code.",
+    "Отсканируйте QR-код вашей eSIM.": "Scan your eSIM QR code.",
+    "Подтвердите добавление eSIM.": "Confirm adding the eSIM.",
+    "Назовите новую SIM-карту eSIMur.": "Name your new SIM eSIMur.",
+    "Активируйте её согласно условиям тарифа.": "Activate it according to your plan requirements.",
+    "Выберите ручной ввод данных, если он доступен.": "Select manual entry if available.",
+    "Введите адрес SM-DP+ и код активации, полученные при покупке.": "Enter the SM-DP+ address and activation code provided with your purchase.",
+    "Введите код подтверждения, если он требуется.": "Enter the confirmation code if required.",
+    "Подтвердите установку eSIM.": "Confirm eSIM installation.",
+    "Откройте настройки SIM-карт.": "Open your SIM settings.",
+    "Включите туристическую eSIM согласно условиям тарифа.": "Enable your travel eSIM according to your plan requirements.",
+    "Выберите eSIMur для мобильного интернета.": "Select eSIMur for mobile data.",
+    "Отключите автоматическое переключение мобильных данных, если оно доступно.": "Turn off automatic mobile data switching if available.",
+    "Включите роуминг данных для eSIMur, если этого требует тариф.": "Enable data roaming for eSIMur if required by your plan.",
+    "При необходимости настройте APN по инструкции поставщика.": "Configure the APN according to the provider instructions if required.",
+    "Проверьте подключение к интернету.": "Check your internet connection.",
+    "Иллюстрация установки eSIM на ": "eSIM installation illustration for ",
+    "Иллюстрация интерфейса. QR-код демонстрационный.": "Interface illustration. Demonstration QR code.",
+    "QR-код": "QR code",
+    "Вручную": "Manual",
+    "Интернет": "Mobile data",
+    "Названия настроек могут отличаться в зависимости от модели и версии системы. Не удаляйте установленную eSIM без необходимости.": "Settings may vary depending on your device and software version. Do not delete an installed eSIM unnecessarily."
+});
+
 const API = 'https://api.esimur.com';
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
@@ -1272,24 +1510,86 @@ const groups = {
 'Океания':'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU NC PF GU'
 };
 
-const names = new Intl.DisplayNames(['ru'],{type:'region'});
+const names = new Intl.DisplayNames([appLanguage],{type:'region'});
+const namesRu = new Intl.DisplayNames(['ru'],{type:'region'});
+const namesEn = new Intl.DisplayNames(['en'],{type:'region'});
+
+const countryAliases = {
+    TR: ['Turkey','Türkiye','Турция'],
+    US: ['USA','United States','США','Америка'],
+    AE: ['UAE','ОАЭ','Emirates','Эмираты'],
+    EU: ['Europe','Европа'],
+    GB: ['UK','Great Britain','Великобритания']
+};
+
+function matchesCountry(c,q){
+    return [
+        c.name,
+        c.code,
+        namesRu.of(c.code),
+        namesEn.of(c.code),
+        ...(countryAliases[c.code] || [])
+    ].some(v=>v.toLowerCase().includes(q));
+}
+
 
 const countries = Object.entries(groups)
 .flatMap(([region,codes]) =>
 codes.split(' ').map(code => ({
 code,
 region,
-name:code === 'EU' ? 'Европа' : names.of(code),
+name:code === 'EU' ? tr('Европа') : names.of(code),
 flag:[...code].map(c =>
 String.fromCodePoint(127397+c.charCodeAt(0))).join('')
 })))
-.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+.sort((a,b)=>a.name.localeCompare(b.name,appLanguage));
 
 function element(tag,text,className){
 const e=document.createElement(tag);
 if(text!==undefined)e.textContent=text;
 if(className)e.className=className;
 return e;
+}
+
+
+function localizedCountry(code,fallback){
+    const country = countries.find(c=>c.code===code)
+        || countries.find(c=>[
+            namesRu.of(c.code),
+            namesEn.of(c.code),
+            ...(countryAliases[c.code] || [])
+        ].some(v=>v.toLowerCase()===String(fallback).toLowerCase()));
+
+    return country?.name || fallback;
+}
+
+function localizedData(value){
+    const text = String(value);
+    if(text.toLowerCase()==='unlimited'){
+        return tr('Безлимитный интернет');
+    }
+    if(appLanguage==='ru'){
+        return text.replace(/\bGB\b/gi,'ГБ')
+                   .replace(/\bMB\b/gi,'МБ');
+    }
+    return text.replace(/ГБ/g,'GB')
+               .replace(/МБ/g,'MB');
+}
+
+
+function localizedTariff(value){
+    const text = String(value ?? '');
+    const match = text.match(/^(.+?)\s+(\d+)\s+days?$/i);
+
+    if(!match)return localizedData(text);
+
+    const data = localizedData(match[1]);
+    const days = Number(match[2]);
+
+    return data + ' · ' + days +
+        (appLanguage==='en'
+            ? (days===1?' day':' days')
+            : ' дн.');
 }
 
 function money(value){
@@ -1301,7 +1601,7 @@ const headers={};
 
 if(auth){
 if(!tg?.initData){
-throw new Error('Откройте приложение через Telegram.');
+throw new Error(tr('Откройте приложение через Telegram.'));
 }
 headers['X-Telegram-Init-Data']=tg.initData;
 }
@@ -1313,11 +1613,11 @@ cache:'no-store'
 });
 
 if(response.status===401){
-throw new Error('Авторизация недоступна. Закройте и заново откройте приложение.');
+throw new Error(tr('Авторизация недоступна. Закройте и заново откройте приложение.'));
 }
 
 if(!response.ok){
-throw new Error('Ошибка сервера: '+response.status);
+throw new Error(tr('Ошибка сервера: ')+response.status);
 }
 
 return response.json();
@@ -1342,8 +1642,8 @@ const flag=element('span',c.flag,'flag');
 const name=element('span',c.name);
 const price=element('span',
 plans.length
-?'от '+money(Math.min(...plans.map(t=>t.price)))
-:catalogReady?'Уточняется':'—',
+?tr('от ')+money(Math.min(...plans.map(t=>t.price)))
+:catalogReady?tr('Уточняется'):'—',
 'price');
 
 
@@ -1373,23 +1673,22 @@ return b;
 }
 
 function render(){
-const q=$('search').value.trim().toLocaleLowerCase('ru');
+const q=$('search').value.trim().toLocaleLowerCase(appLanguage);
 const r=$('region').value;
 
 const filtered=countries.filter(c=>
 (!r||c.region===r)&&
-(!q||c.name.toLocaleLowerCase('ru').includes(q)
-||c.code.toLowerCase()===q));
+(!q||matchesCountry(c,q)));
 
 $('popular').hidden=!!(q||r);
-$('count').textContent='Направления: '+filtered.length;
+$('count').textContent=tr('Направления: ')+filtered.length;
 
 $('list').replaceChildren(
 ...filtered.map(c=>countryButton(c))
 );
 
 if(!filtered.length){
-$('list').textContent='Ничего не найдено';
+$('list').textContent=tr('Ничего не найдено');
 }
 
 $('popularList').replaceChildren(
@@ -1405,17 +1704,17 @@ try{
 const result=await api('/catalog','GET',false);
 
 if(!Array.isArray(result.tariffs)){
-throw new Error('Некорректный каталог');
+throw new Error(tr('Некорректный каталог'));
 }
 
 tariffs=result.tariffs;
 catalogReady=true;
-$('connection').textContent='● Сервер подключён';
+$('connection').textContent=tr('● Сервер подключён');
 $('connection').style.color='#4ade80';
 render();
 
 }catch(e){
-$('connection').textContent='Не удалось загрузить тарифы';
+$('connection').textContent=tr('Не удалось загрузить тарифы');
 $('connection').className='error';
 }
 }
@@ -1424,7 +1723,7 @@ async function loadProfile(){
 try{
 const result=await api('/me');
 if(result.first_name){
-$('hello').textContent='Привет, '+result.first_name+'!';
+$('hello').textContent=tr('Привет, ')+result.first_name+'!';
 }
 return result;
 }catch(e){
@@ -1441,10 +1740,10 @@ function createTariffFilters(plans,onChange){
     let sort='price-asc';
 
     const header=element('div',undefined,'filter-header');
-    const reset=element('button','Сбросить','filter-reset');
+    const reset=element('button',tr('Сбросить'),'filter-reset');
 
     header.append(
-        element('strong','Фильтры тарифов'),
+        element('strong',tr('Фильтры тарифов')),
         reset
     );
 
@@ -1476,7 +1775,7 @@ function createTariffFilters(plans,onChange){
 
             const options=element('div',undefined,'filter-options');
 
-            [['','Все'],...values].forEach(([value,text])=>{
+            [['',tr('Все')],...values].forEach(([value,text])=>{
                 const button=element(
                     'button',
                     text,
@@ -1500,27 +1799,27 @@ function createTariffFilters(plans,onChange){
         }
 
         addGroup(
-            'Объём интернета',
+            tr('Объём интернета'),
             dataValues.map(v=>[
                 v,
-                v.toLowerCase()==='unlimited'?'Безлимит':v
+                v.toLowerCase()==='unlimited'?tr('Безлимит'):localizedData(v)
             ]),
             selectedData,
             v=>selectedData=v
         );
 
         addGroup(
-            'Срок действия',
-            dayValues.map(v=>[String(v),v+' дн.']),
+            tr('Срок действия'),
+            dayValues.map(v=>[String(v),v+tr(' дн.')]),
             selectedDays,
             v=>selectedDays=v
         );
 
         const select=element('select');
 
-        select.setAttribute('aria-label','Сортировка тарифов');
-        select.add(new Option('Сначала дешевле','price-asc'));
-        select.add(new Option('Сначала дороже','price-desc'));
+        select.setAttribute('aria-label',tr('Сортировка тарифов'));
+        select.add(new Option(tr('Сначала дешевле'),'price-asc'));
+        select.add(new Option(tr('Сначала дороже'),'price-desc'));
 
         select.value=sort;
 
@@ -1590,10 +1889,10 @@ async function loadCountryBanner(c, root){
 );
 
 credit.append(
-    element('summary','О фотографии'),
+    element('summary',tr('О фотографии')),
     element('div',image.title||''),
-    element('div','Фото: '+image.author),
-    element('div','Изображение кадрировано')
+    element('div',tr('Фото: ')+image.author),
+    element('div',tr('Изображение кадрировано'))
 );
 
             const license=element('a',image.license);
@@ -1601,7 +1900,7 @@ credit.append(
             license.target='_blank';
             license.rel='noopener noreferrer';
 
-            const source=element('a','Оригинал');
+            const source=element('a',tr('Оригинал'));
             source.href=image.source;
             source.target='_blank';
             source.rel='noopener noreferrer';
@@ -1628,10 +1927,10 @@ credit.append(
     const plans=countryTariffs(c.code);
 
     $('status').textContent=!catalogReady
-        ?'Каталог пока недоступен.'
+        ?tr('Каталог пока недоступен.')
         :plans.length
-        ?'Тестовые тарифы. Оплата отключена.'
-        :'Тарифы появятся после подключения поставщика.';
+        ?tr('Тестовые тарифы. Оплата отключена.')
+        :tr('Тарифы появятся после подключения поставщика.');
 
     if(!plans.length)return;
 
@@ -1642,12 +1941,12 @@ credit.append(
 
         list.replaceChildren();
 
-        count.textContent='Найдено тарифов: '+filtered.length;
+        count.textContent=tr('Найдено тарифов: ')+filtered.length;
 
         if(!filtered.length){
             list.append(
                 element('div',
-                    'Нет тарифов с выбранными параметрами. Измените фильтры.',
+                    tr('Нет тарифов с выбранными параметрами. Измените фильтры.'),
                     'note'
                 )
             );
@@ -1659,19 +1958,19 @@ credit.append(
             const card=element('div',undefined,'tariff-card');
 
             const data=t.data.toLowerCase()==='unlimited'
-                ?'Безлимитный интернет'
-                :t.data;
+                ?tr('Безлимитный интернет')
+                :localizedData(t.data);
 
             card.append(
-                element('small','ТАРИФ ESIMUR','tariff-label'),
+                element('small',tr('ТАРИФ ESIMUR'),'tariff-label'),
                 element('h2',data,'tariff-data'),
-                element('p','📅 Срок действия: '+t.days+' дн.'),
-                element('p','📱 Цифровая eSIM'),
+                element('p',tr('📅 Срок действия: ')+t.days+tr(' дн.')),
+                element('p',tr('📱 Цифровая eSIM')),
                 element('div',money(t.price),'tariff-price')
             );
 
             const button=element(
-                'button','Выбрать тариф','primary'
+                'button',tr('Выбрать тариф'),'primary'
             );
 
             button.onclick=()=>confirmOrder(t);
@@ -1679,7 +1978,7 @@ credit.append(
             card.append(
                 button,
                 element('small',
-                    'Тестовый режим · Оплата отключена',
+                    tr('Тестовый режим · Оплата отключена'),
                     'tariff-note'
                 )
             );
@@ -1699,24 +1998,24 @@ credit.append(
 
 function confirmOrder(t){
     $('plans').replaceChildren();
-    $('countryTitle').textContent='Оформление заказа';
-    $('status').textContent='Проверьте выбранный тариф';
+    $('countryTitle').textContent=tr('Оформление заказа');
+    $('status').textContent=tr('Проверьте выбранный тариф');
 
     const card=element('div',undefined,'checkout-card');
 
     const data=t.data.toLowerCase()==='unlimited'
-        ?'Безлимит'
-        :t.data;
+        ?tr('Безлимит')
+        :localizedData(t.data);
 
     card.append(
-        element('small','ВАШ ЗАКАЗ'),
-        element('h2',t.flag+' '+t.country)
+        element('small',tr('ВАШ ЗАКАЗ')),
+        element('h2',t.flag+' '+(countries.find(c=>c.code===t.country_code)?.name || t.country))
     );
 
     const rows=[
-        ['🌐 Интернет',data],
-        ['📅 Срок действия',t.days+' дн.'],
-        ['📱 Тип SIM','eSIM']
+        [tr('🌐 Интернет'),data],
+        [tr('📅 Срок действия'),t.days+tr(' дн.')],
+        [tr('📱 Тип SIM'),'eSIM']
     ];
 
     rows.forEach(([label,value])=>{
@@ -1733,7 +2032,7 @@ function confirmOrder(t){
     const total=element('div',undefined,'checkout-total');
 
     total.append(
-        element('small','Итого'),
+        element('small',tr('Итого')),
         element('h2',money(t.price))
     );
 
@@ -1742,16 +2041,16 @@ function confirmOrder(t){
     const notice=element('div',undefined,'note');
 
     notice.append(
-        element('strong','🛡 Тестовый заказ'),
-        element('p','Деньги не списываются.')
+        element('strong',tr('🛡 Тестовый заказ')),
+        element('p',tr('Деньги не списываются.'))
     );
 
     const button=element(
-        'button','Создать тестовый заказ','primary'
+        'button',tr('Создать тестовый заказ'),'primary'
     );
 
     const back=element(
-        'button','← Вернуться к тарифам','checkout-back'
+        'button',tr('← Вернуться к тарифам'),'checkout-back'
     );
 
     const message=element('p','');
@@ -1767,7 +2066,7 @@ function confirmOrder(t){
         creatingOrder=true;
         button.disabled=true;
         back.disabled=true;
-        button.textContent='Создание заказа…';
+        button.textContent=tr('Создание заказа…');
 
         try{
             const order=await api(
@@ -1775,8 +2074,8 @@ function confirmOrder(t){
                 'POST'
             );
 
-            message.textContent='Заказ №'+order.order_id+' создан';
-            button.textContent='Заказ создан';
+            message.textContent=tr('Заказ №')+order.order_id+tr(' создан');
+            button.textContent=tr('Заказ создан');
 
             document.querySelector('[data-tab="esim"]').click();
 
@@ -1785,7 +2084,7 @@ function confirmOrder(t){
             message.className='error';
             button.disabled=false;
             back.disabled=false;
-            button.textContent='Повторить';
+            button.textContent=tr('Повторить');
         }finally{
             creatingOrder=false;
         }
@@ -1797,8 +2096,8 @@ function confirmOrder(t){
 }
 
 async function renderMyEsim(){
-$('otherTitle').textContent='Мои eSIM';
-$('otherText').textContent='Загрузка заказов…';
+$('otherTitle').textContent=tr('Мои eSIM');
+$('otherText').textContent=tr('Загрузка заказов…');
 show('other');
 
 try{
@@ -1807,7 +2106,7 @@ const result=await api('/orders');
 if(currentTab!=='esim')return;
 
 if(!Array.isArray(result.orders)){
-throw new Error('Некорректный список заказов');
+throw new Error(tr('Некорректный список заказов'));
 }
 
 const orders=result.orders;
@@ -1816,9 +2115,9 @@ root.replaceChildren();
 
 const hero=element('div',undefined,'hero esim-hero');
 hero.append(
-element('small','Личный кабинет eSIMur'),
-element('h2','Ваши eSIM'),
-element('p','Управляйте интернетом в путешествиях')
+element('small',tr('Личный кабинет eSIMur')),
+element('h2',tr('Ваши eSIM')),
+element('p',tr('Управляйте интернетом в путешествиях'))
 );
 
 root.append(hero);
@@ -1827,13 +2126,13 @@ const stats=element('div',undefined,'stats');
 
 const active=element('div',undefined,'note');
 active.append(
-element('small','Активные eSIM'),
+element('small',tr('Активные eSIM')),
 element('h2','0')
 );
 
 const tests=element('div',undefined,'note');
 tests.append(
-element('small','Тестовые заказы'),
+element('small',tr('Тестовые заказы')),
 element('h2',String(orders.filter(o=>o.status==='test').length))
 );
 
@@ -1841,7 +2140,7 @@ stats.append(active,tests);
 root.append(stats);
 
 if(!orders.length){
-root.append(element('p','У вас пока нет заказов.'));
+root.append(element('p',tr('У вас пока нет заказов.')));
 }
 
 orders.forEach(o=>{
@@ -1852,12 +2151,12 @@ const tariff=tariffs.find(t=>t.country===o.country);
 const flag=tariff?.flag||'🌍';
 
 card.append(
-element('small','Заказ №'+o.id),
-element('h2',flag+' '+o.country),
-element('p',o.tariff),
-element('p','Стоимость: '+money(o.price)),
-element('p','Статус: '+(o.status==='test'
-?'Тестовый заказ':o.status))
+element('small',tr('Заказ №')+o.id),
+element('h2',flag+' '+localizedCountry(tariff?.country_code,o.country)),
+element('p',localizedTariff(o.tariff)),
+element('p',tr('Стоимость: ')+money(o.price)),
+element('p',tr('Статус: ')+(o.status==='test'
+?tr('Тестовый заказ'):o.status))
 );
 
 const install=element('div',undefined,'note');
@@ -1865,15 +2164,15 @@ install.style.textAlign='center';
 
 install.append(
 element('h2','▦'),
-element('p','Установка пока недоступна'),
-element('small','Поставщик eSIM ещё не подключён')
+element('p',tr('Установка пока недоступна')),
+element('small',tr('Поставщик eSIM ещё не подключён'))
 );
 
 card.append(install);
 root.append(card);
 });
 
-const button=element('button','+ Выбрать новую eSIM','primary');
+const button=element('button',tr('+ Выбрать новую eSIM'),'primary');
 button.onclick=()=>document.querySelector('[data-tab="home"]').click();
 root.append(button);
 
@@ -1886,8 +2185,8 @@ $('otherText').textContent=e.message;
 
 
 async function renderProfile(){
-    $('otherTitle').textContent='Профиль';
-    $('otherText').textContent='Загрузка профиля…';
+    $('otherTitle').textContent=tr('Профиль');
+    $('otherText').textContent=tr('Загрузка профиля…');
     show('other');
 
     const user=await loadProfile();
@@ -1895,7 +2194,7 @@ async function renderProfile(){
     if(currentTab!=='profile')return;
 
     if(!user){
-        $('otherText').textContent='Не удалось подтвердить авторизацию Telegram.';
+        $('otherText').textContent=tr('Не удалось подтвердить авторизацию Telegram.');
         return;
     }
 
@@ -1904,12 +2203,12 @@ async function renderProfile(){
 
     const card=element('div',undefined,'profile-card');
 
-    const name=user.first_name||'Пользователь';
+    const name=user.first_name||tr('Пользователь');
 
     card.append(
         element('div',name.charAt(0).toUpperCase(),'profile-avatar'),
         element('h2',name),
-        element('p','✓ Аккаунт подтверждён','profile-verified'),
+        element('p',tr('✓ Аккаунт подтверждён'),'profile-verified'),
         element('small','Telegram ID: '+user.telegram_id)
     );
 
@@ -1921,14 +2220,14 @@ async function renderProfile(){
     const orderCount=element('h2','…');
 
     orders.append(
-        element('small','Мои заказы'),
+        element('small',tr('Мои заказы')),
         orderCount
     );
 
     const active=element('div',undefined,'note');
 
     active.append(
-        element('small','Активные eSIM'),
+        element('small',tr('Активные eSIM')),
         element('h2','0')
     );
 
@@ -1936,8 +2235,8 @@ async function renderProfile(){
     root.append(stats);
 
     const links=[
-        ['📱 Мои eSIM','esim'],
-        ['🎧 Поддержка','help']
+        [tr('📱 Мои eSIM'),'esim'],
+        [tr('🎧 Поддержка'),'help']
     ];
 
     links.forEach(([title,tab])=>{
@@ -1953,8 +2252,8 @@ async function renderProfile(){
     const about=element('details',undefined,'support-card');
 
     about.append(
-        element('summary','ℹ️ О сервисе eSIMur'),
-        element('p','Мобильный интернет для путешествий. Сервис работает в тестовом режиме.')
+        element('summary',tr('ℹ️ О сервисе eSIMur')),
+        element('p',tr('Мобильный интернет для путешествий. Сервис работает в тестовом режиме.'))
     );
 
     root.append(
@@ -1985,19 +2284,19 @@ function renderDeviceGuide(name,image){
     };
 
     const paths={
-        'iphone.png':'Настройки → Сотовая связь → Добавить eSIM',
-        'samsung.png':'Настройки → Подключения → Диспетчер SIM → Добавить eSIM',
-        'pixel.png':'Настройки → Сеть и интернет → SIM-карты → Добавить SIM',
-        'android.png':'Настройки → SIM-карты или Мобильная сеть → Добавить eSIM'
+        'iphone.png':tr('Настройки → Сотовая связь → Добавить eSIM'),
+        'samsung.png':tr('Настройки → Подключения → Диспетчер SIM → Добавить eSIM'),
+        'pixel.png':tr('Настройки → Сеть и интернет → SIM-карты → Добавить SIM'),
+        'android.png':tr('Настройки → SIM-карты или Мобильная сеть → Добавить eSIM')
     };
 
-    $('otherTitle').textContent='Установка eSIM';
+    $('otherTitle').textContent=tr('Установка eSIM');
 
     const root=$('otherText');
     root.replaceChildren();
 
     const back=element(
-        'button','← Центр помощи','guide-back'
+        'button',tr('← Центр помощи'),'guide-back'
     );
 
     back.onclick=()=>{
@@ -2016,14 +2315,14 @@ function renderDeviceGuide(name,image){
     info.append(
         element('span','ESIMUR HELP CENTER','help-badge'),
         element('h2',name),
-        element('small','Пошаговая инструкция')
+        element('small',tr('Пошаговая инструкция'))
     );
 
     hero.append(phone,info);
 
     const warning=element(
         'div',
-        'Перед установкой подключитесь к Wi-Fi. Проверьте совместимость устройства и условия активации тарифа.',
+        tr('Перед установкой подключитесь к Wi-Fi. Проверьте совместимость устройства и условия активации тарифа.'),
         'guide-warning'
     );
 
@@ -2032,28 +2331,28 @@ function renderDeviceGuide(name,image){
 
     const steps={
         qr:[
-            'Откройте '+paths[image]+'.',
-            'Выберите установку через QR-код.',
-            'Отсканируйте QR-код вашей eSIM.',
-            'Подтвердите добавление eSIM.',
-            'Назовите новую SIM-карту eSIMur.',
-            'Активируйте её согласно условиям тарифа.'
+            tr('Откройте ')+paths[image]+'.',
+            tr('Выберите установку через QR-код.'),
+            tr('Отсканируйте QR-код вашей eSIM.'),
+            tr('Подтвердите добавление eSIM.'),
+            tr('Назовите новую SIM-карту eSIMur.'),
+            tr('Активируйте её согласно условиям тарифа.')
         ],
         manual:[
-            'Откройте '+paths[image]+'.',
-            'Выберите ручной ввод данных, если он доступен.',
-            'Введите адрес SM-DP+ и код активации, полученные при покупке.',
-            'Введите код подтверждения, если он требуется.',
-            'Подтвердите установку eSIM.'
+            tr('Откройте ')+paths[image]+'.',
+            tr('Выберите ручной ввод данных, если он доступен.'),
+            tr('Введите адрес SM-DP+ и код активации, полученные при покупке.'),
+            tr('Введите код подтверждения, если он требуется.'),
+            tr('Подтвердите установку eSIM.')
         ],
         internet:[
-            'Откройте настройки SIM-карт.',
-            'Включите туристическую eSIM согласно условиям тарифа.',
-            'Выберите eSIMur для мобильного интернета.',
-            'Отключите автоматическое переключение мобильных данных, если оно доступно.',
-            'Включите роуминг данных для eSIMur, если этого требует тариф.',
-            'При необходимости настройте APN по инструкции поставщика.',
-            'Проверьте подключение к интернету.'
+            tr('Откройте настройки SIM-карт.'),
+            tr('Включите туристическую eSIM согласно условиям тарифа.'),
+            tr('Выберите eSIMur для мобильного интернета.'),
+            tr('Отключите автоматическое переключение мобильных данных, если оно доступно.'),
+            tr('Включите роуминг данных для eSIMur, если этого требует тариф.'),
+            tr('При необходимости настройте APN по инструкции поставщика.'),
+            tr('Проверьте подключение к интернету.')
         ]
     };
 
@@ -2072,16 +2371,16 @@ function renderDeviceGuide(name,image){
             const illustration=document.createElement('img');
 
             illustration.src='./images/'
-                +folders[image]+'/qr-guide.png';
+                +folders[image]+'/qr-guide' + (appLanguage === 'en' ? '-en' : '') + '.png';
 
-            illustration.alt='Иллюстрация установки eSIM на '+name;
+            illustration.alt=tr('Иллюстрация установки eSIM на ')+name;
             illustration.className='guide-image';
 
             content.append(
                 illustration,
                 element(
                     'small',
-                    'Иллюстрация интерфейса. QR-код демонстрационный.',
+                    tr('Иллюстрация интерфейса. QR-код демонстрационный.'),
                     'guide-caption'
                 )
             );
@@ -2101,9 +2400,9 @@ function renderDeviceGuide(name,image){
     }
 
     [
-        ['QR-код','qr'],
-        ['Вручную','manual'],
-        ['Интернет','internet']
+        [tr('QR-код'),'qr'],
+        [tr('Вручную'),'manual'],
+        [tr('Интернет'),'internet']
     ].forEach(([label,key])=>{
 
         const button=element('button',label);
@@ -2122,7 +2421,7 @@ function renderDeviceGuide(name,image){
         content,
         element(
             'small',
-            'Названия настроек могут отличаться в зависимости от модели и версии системы. Не удаляйте установленную eSIM без необходимости.',
+            tr('Названия настроек могут отличаться в зависимости от модели и версии системы. Не удаляйте установленную eSIM без необходимости.'),
             'guide-caption'
         ),
         element(
@@ -2137,7 +2436,7 @@ function renderDeviceGuide(name,image){
 }
 
 function renderSupport(){
-    $('otherTitle').textContent='Центр помощи';
+    $('otherTitle').textContent=tr('Центр помощи');
 
     const root=$('otherText');
     root.replaceChildren();
@@ -2146,29 +2445,29 @@ function renderSupport(){
 
     hero.append(
         element('span','ESIMUR HELP CENTER','help-badge'),
-        element('h2','Всегда на связи.'),
-        element('p','Поможем установить eSIM и подключиться к интернету в любой точке мира.')
+        element('h2',tr('Всегда на связи.')),
+        element('p',tr('Поможем установить eSIM и подключиться к интернету в любой точке мира.'))
     );
 
         const illustration=document.createElement('img');
     illustration.src='./images/help-banner.png';
-    illustration.alt='eSIMur — всегда на связи';
+    illustration.alt=tr('eSIMur — всегда на связи');
     illustration.className='help-illustration';
 
     hero.append(illustration);
     root.append(hero);
 
     root.append(
-        element('h2','Выберите своё устройство','help-heading')
+        element('h2',tr('Выберите своё устройство'),'help-heading')
     );
 
     const grid=element('div',undefined,'help-grid');
 
     const devices=[
-        ['Apple iPhone','Инструкция iOS','iphone.png'],
-        ['Samsung Galaxy','Инструкция One UI','samsung.png'],
-        ['Google Pixel','Инструкция Android','pixel.png'],
-        ['Другие Android','Универсальная инструкция','android.png']
+        ['Apple iPhone',tr('Инструкция iOS'),'iphone.png'],
+        ['Samsung Galaxy',tr('Инструкция One UI'),'samsung.png'],
+        ['Google Pixel',tr('Инструкция Android'),'pixel.png'],
+        [tr('Другие Android'),tr('Универсальная инструкция'),'android.png']
     ];
 
     devices.forEach(([name,description,image])=>{
@@ -2184,7 +2483,7 @@ function renderSupport(){
             img,
             element('strong',name),
             element('small',description),
-            element('span','Подробнее →')
+            element('span',tr('Подробнее →'))
         );
 
         card.onclick=()=>renderDeviceGuide(name,image);
@@ -2196,29 +2495,29 @@ function renderSupport(){
 
 
     root.append(
-        element('h2','Полезная информация','help-heading')
+        element('h2',tr('Полезная информация'),'help-heading')
     );
 
     const items=[
         [
-            '📱 Что такое eSIM?',
-            'eSIM — цифровая SIM-карта, которая работает без физической SIM-карты.'
+            tr('📱 Что такое eSIM?'),
+            tr('eSIM — цифровая SIM-карта, которая работает без физической SIM-карты.')
         ],
         [
-            '✓ Совместимость устройств',
-            'Перед покупкой проверьте поддержку eSIM в настройках телефона или на сайте производителя.'
+            tr('✓ Совместимость устройств'),
+            tr('Перед покупкой проверьте поддержку eSIM в настройках телефона или на сайте производителя.')
         ],
         [
-            '🌐 Интернет не работает?',
-            'Проверьте выбранную SIM-карту для мобильного интернета и настройки согласно инструкции вашего тарифа.'
+            tr('🌐 Интернет не работает?'),
+            tr('Проверьте выбранную SIM-карту для мобильного интернета и настройки согласно инструкции вашего тарифа.')
         ],
         [
-            '💬 Связаться с поддержкой',
-            'Служба поддержки eSIMur готовится к запуску.'
+            tr('💬 Связаться с поддержкой'),
+            tr('Служба поддержки eSIMur готовится к запуску.')
         ],
         [
-            '🛡 Безопасность',
-            'Не передавайте QR-код вашей eSIM другим людям.'
+            tr('🛡 Безопасность'),
+            tr('Не передавайте QR-код вашей eSIM другим людям.')
         ]
     ];
 
@@ -2238,11 +2537,32 @@ function renderSupport(){
     );
 }
 
-$('region').add(new Option('Все регионы',''));
+$('region').add(new Option(tr('Все регионы'),''));
 
 Object.keys(groups).forEach(r=>
-$('region').add(new Option(r,r))
+$('region').add(new Option(tr(r),r))
 );
+
+
+document.querySelectorAll(
+    '#home .hero small, #home .hero h2, ' +
+    '#home .hero p, #popular h2, ' +
+    '#back, #connection, nav button span'
+).forEach(node => {
+    node.textContent = tr(node.textContent.trim());
+});
+
+document.querySelectorAll(
+    '#search, #region'
+).forEach(node => {
+    for(const attr of ['placeholder','aria-label']){
+        if(node.hasAttribute(attr)){
+            node.setAttribute(
+                attr,tr(node.getAttribute(attr))
+            );
+        }
+    }
+});
 
 $('search').oninput=render;
 $('region').onchange=render;
