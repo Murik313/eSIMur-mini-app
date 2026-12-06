@@ -396,6 +396,23 @@ main{
 <div id="tab-analytics" class="admin-page" hidden>
     <h2>📊 Аналитика магазина</h2>
 
+<div class="card order">
+    <strong>👥 Статистика аудитории</strong>
+
+    <div id="audienceStats" style="
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+        margin:16px 0;
+    "></div>
+
+    <small>
+        Уникальные пользователи · UTC.
+        Активность с момента подключения аналитики.
+    </small>
+</div>
+
+
 <div class="card">
     <div class="row">
         <strong>Динамика заказов</strong>
@@ -1191,6 +1208,43 @@ card.addEventListener("keydown", event => {
         }
 
         $("users").textContent = stats.users;
+
+        const audience = $("audienceStats");
+        audience.replaceChildren();
+
+        const a = stats.user_analytics || {};
+
+        const metrics = [
+            ["Всего пользователей", "total"],
+            ["Новых сегодня", "today"],
+            ["Новых за 7 дней", "week"],
+            ["Новых за 30 дней", "month"],
+            ["Активных за сутки", "active_24h"],
+            ["Активных за 7 дней", "active_7d"],
+            ["Активных за 30 дней", "active_30d"],
+            ["Запусков бота", "bot_starts"],
+            ["Обращений Mini App", "app_opens"]
+        ];
+
+        metrics.forEach(([label,key]) => {
+            const tile = element("div");
+            tile.style.cssText =
+                "background:#142236;border:1px solid #29384d;" +
+                "border-radius:14px;padding:14px;";
+
+            const name = element("small",label);
+            const value = element(
+                "div",String(a[key] ?? "—")
+            );
+
+            value.style.cssText =
+                "font-size:26px;font-weight:700;" +
+                "color:#38bdf8;margin-top:8px;";
+
+            tile.append(name,value);
+            audience.append(tile);
+        });
+
         $("ordersCount").textContent = stats.orders;
         $("revenue").textContent = money(stats.revenue);
         $("activeEsims").textContent = stats.active_esims;
@@ -1222,6 +1276,7 @@ renderAnalytics();
     allOrders = [];
     allUsers = [];
     analyticsData = null;
+    $("audienceStats").replaceChildren();
 
     $("dashboard").hidden = true;
     $("adminNav").hidden = true;
