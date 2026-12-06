@@ -1477,6 +1477,12 @@ html[data-theme="light"] .smart-finder-button{
 }
 </style>
 
+<link rel="stylesheet" href="./care.css">
+<script src="./care-attachments.js"></script>
+<script src="./care-offline.js"></script>
+<script src="./care-assistant.js"></script>
+<script src="./care-engine.js"></script>
+<script src="./care.js"></script>
 </head>
 <body>
 <main>
@@ -3663,6 +3669,7 @@ function renderSupport(){
 
     const root=$('otherText');
     root.replaceChildren();
+    Care.mount(root);
 
     const compatibilityButton=element(
         'button',

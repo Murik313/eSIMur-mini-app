@@ -332,6 +332,9 @@ main{
 }
 </style>
 
+<link rel="stylesheet" href="./care.css">
+<script src="./care-attachments.js"></script>
+<script src="./care-admin.js"></script>
 </head>
 
 <body>
@@ -575,6 +578,12 @@ main{
     <div id="tariffsMessage"></div>
 </div>
 
+
+<div id="tab-support" class="admin-page" hidden>
+    <h2>🎧 eSIMur Care Pro</h2>
+    <div id="careAdminRoot"></div>
+</div>
+
 <div id="tab-system" class="admin-page" hidden>
     <h2>Инфраструктура</h2>
 
@@ -633,7 +642,18 @@ main{
     </svg>
     Тарифы
 </button>
-    <button data-tab="system">
+
+<button data-tab="support">
+    <svg viewBox="0 0 24 24">
+        <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
+        <rect x="3" y="12" width="4" height="7" rx="2"/>
+        <rect x="17" y="12" width="4" height="7" rx="2"/>
+        <path d="M17 19q0 3-5 3"/>
+    </svg>
+    Поддержка
+</button>
+
+<button data-tab="system">
         <svg viewBox="0 0 24 24">
             <rect x="3" y="3" width="18" height="8" rx="2"/>
             <rect x="3" y="13" width="18" height="8" rx="2"/>
@@ -1297,6 +1317,7 @@ renderAnalytics();
 }
 
 function showTab(tab){
+    if(tab === "support") CareAdmin.load();
         closeOrderDetail();
         closeUserDetail();
     document.querySelectorAll(".admin-page").forEach(page => {
