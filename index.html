@@ -1156,6 +1156,325 @@ html[data-theme="light"] #language-toggle {
     color:#007DA8;
 }
 
+
+/* Favorite countries */
+.favorite-wrapper{
+    position:relative;
+    min-width:0;
+    width:100%;
+}
+
+.favorite-wrapper > button:first-child{
+    width:100%;
+    padding-right:52px;
+}
+
+.favorite-heart{
+    position:absolute;
+    right:8px;
+    top:50%;
+    transform:translateY(-50%);
+    width:38px;
+    height:38px;
+    padding:0;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    border:1px solid #34465c;
+    background:#142236;
+    color:#94a3b8;
+    font-size:24px;
+    cursor:pointer;
+    z-index:2;
+}
+
+.favorite-heart.selected{
+    color:#38bdf8;
+}
+
+#favoritesSection{
+    margin-bottom:24px;
+}
+
+#favoritesSection h2{
+    margin-bottom:12px;
+}
+
+.favorites-list{
+    display:grid;
+    gap:10px;
+}
+
+html[data-theme="light"] .favorite-heart{
+    background:#fffdf8;
+    border-color:#e4dfd6;
+    color:#687787;
+}
+
+html[data-theme="light"] .favorite-heart.selected{
+    color:#007da8;
+}
+
+/* Catalog display modes */
+.catalog-view-toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:12px 0;
+}
+
+.catalog-view-controls{
+    display:flex;
+    gap:6px;
+}
+
+.catalog-view-button{
+    padding:8px 12px;
+    border:1px solid #34465c;
+    border-radius:12px;
+    background:#142236;
+    color:#94a3b8;
+    font-size:13px;
+}
+
+.catalog-view-button.active{
+    border-color:#38bdf8;
+    color:#38bdf8;
+}
+
+#list.catalog-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+}
+
+#list.catalog-grid .country{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    min-height:148px;
+    padding:32px 10px 16px;
+    text-align:center;
+    height:100%;
+    overflow-wrap:anywhere;
+}
+
+#list.catalog-grid .flag{
+    font-size:34px;
+}
+
+#list.catalog-grid .favorite-heart{
+    top:8px;
+    right:8px;
+    transform:none;
+    width:30px;
+    height:30px;
+    font-size:20px;
+}
+
+html[data-theme="light"] .catalog-view-button{
+    background:#fffdf8;
+    border-color:#e4dfd6;
+    color:#687787;
+}
+
+html[data-theme="light"] .catalog-view-button.active{
+    border-color:#007da8;
+    color:#007da8;
+}
+
+/* Application settings */
+.settings-card{
+    background:#142236;
+    border:1px solid #293d55;
+    border-radius:16px;
+    padding:16px;
+    margin:12px 0;
+}
+
+.settings-card label{
+    display:block;
+}
+
+.settings-card select{
+    display:block;
+    width:100%;
+    margin-top:10px;
+}
+
+html[data-theme="light"] .settings-card{
+    background:#fffdf8;
+    border-color:#e4dfd6;
+}
+
+/* Device compatibility */
+.compatibility-phone{
+    display:block;
+    width:120px;
+    height:140px;
+    object-fit:contain;
+    margin:0 auto 20px;
+}
+
+#otherText .settings-card label{
+    margin-bottom:16px;
+}
+
+.compatibility-check{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:12px;
+    background:#38bdf8;
+    color:#081521;
+    font-weight:700;
+}
+
+html[data-theme="light"] .compatibility-check{
+    background:#007da8;
+    color:#ffffff;
+}
+
+/* Notification center */
+.notification-toggle{
+    position:relative;
+    width:44px;
+    height:44px;
+    flex-shrink:0;
+    padding:0;
+    display:grid;
+    place-items:center;
+    border-radius:50%;
+    border:1px solid #293d55;
+    background:#142236;
+    color:#eef6ff;
+    font-size:20px;
+}
+
+.notification-badge{
+    position:absolute;
+    top:-4px;
+    right:-4px;
+    min-width:18px;
+    height:18px;
+    padding:0 4px;
+    border-radius:12px;
+    background:#38bdf8;
+    color:#081521;
+    font-size:11px;
+    line-height:18px;
+    font-weight:700;
+}
+
+.notification-badge[hidden]{
+    display:none;
+}
+
+.notification-filters{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:16px 0;
+}
+
+.notification-card{
+    display:block;
+    width:100%;
+    text-align:left;
+    padding:16px;
+    margin:12px 0;
+    border:1px solid #293d55;
+    border-radius:16px;
+    background:#142236;
+    color:#eef6ff;
+}
+
+.notification-card.unread{
+    border-left:4px solid #38bdf8;
+}
+
+.notification-card p{
+    margin:8px 0 0;
+    line-height:1.5;
+}
+
+html[data-theme="light"] .notification-toggle,
+html[data-theme="light"] .notification-card{
+    background:#fffdf8;
+    border-color:#e4dfd6;
+    color:#172536;
+}
+
+html[data-theme="light"] .notification-card.unread{
+    border-left-color:#007da8;
+}
+
+/* Smart plan finder */
+.smart-finder-button{
+    display:block;
+    width:100%;
+    margin:14px 0;
+    padding:16px;
+    border:1px solid #38bdf8;
+    border-radius:16px;
+    background:#142236;
+    color:#38bdf8;
+    font-size:16px;
+    font-weight:700;
+    text-align:left;
+}
+
+.settings-card input[type="number"]{
+    display:block;
+    width:100%;
+    box-sizing:border-box;
+    margin-top:10px;
+}
+
+html[data-theme="light"] .smart-finder-button{
+    background:#fffdf8;
+    border-color:#007da8;
+    color:#007da8;
+}
+
+/* Fix favorite buttons on destination photos */
+#popularList .favorite-wrapper > .favorite-heart{
+    position:absolute;
+    top:10px;
+    right:10px;
+    bottom:auto;
+    left:auto;
+    width:34px;
+    height:34px;
+    min-height:0;
+    min-width:0;
+    max-height:34px;
+    padding:0;
+    margin:0;
+    transform:none;
+    display:grid;
+    place-items:center;
+    border:0;
+    border-radius:50%;
+    background:transparent;
+    color:#ffffff;
+    font-size:26px;
+    line-height:1;
+    text-shadow:0 1px 5px #000;
+    box-shadow:none;
+}
+
+#popularList .favorite-wrapper > .favorite-heart.selected{
+    color:#38bdf8;
+}
+
+#popularList .favorite-wrapper > button:first-child{
+    padding-right:16px;
+}
 </style>
 
 </head>
@@ -1488,6 +1807,18 @@ Object.assign(translations, {
     "Названия настроек могут отличаться в зависимости от модели и версии системы. Не удаляйте установленную eSIM без необходимости.": "Settings may vary depending on your device and software version. Do not delete an installed eSIM unnecessarily."
 });
 
+Object.assign(translations, {"Избранные страны": "Favorite countries", "Добавить в избранное": "Add to favorites", "Удалить из избранного": "Remove from favorites"});
+
+Object.assign(translations, {"Список": "List", "Плитка": "Grid", "Вид каталога": "Catalog view"});
+
+Object.assign(translations, {"Настройки приложения": "App settings", "Язык приложения": "App language", "Цветовая тема": "Appearance", "Светлая": "Light", "Тёмная": "Dark", "Очистить избранное": "Clear favorites", "Удалить все избранные страны?": "Remove all favorite countries?", "← Назад в профиль": "← Back to profile", "Избранное очищено": "Favorites cleared"});
+
+Object.assign(translations, {"Проверка совместимости": "Compatibility check", "Проверить совместимость": "Check compatibility", "Производитель": "Manufacturer", "Модель устройства": "Device model", "Выберите модель": "Select model", "Другая модель": "Other model", "Другой производитель": "Other manufacturer", "Проверить устройство": "Check device", "Модель обычно поддерживает eSIM": "This model generally supports eSIM", "Требуется ручная проверка": "Manual verification required", "Совместимость зависит от региона выпуска и версии устройства.": "Compatibility depends on the device region and version.", "Проверьте наличие пункта «Добавить eSIM» в настройках смартфона.": "Check for the Add eSIM option in your device settings.", "Убедитесь, что устройство не заблокировано оператором.": "Make sure your device is carrier-unlocked.", "Открыть инструкцию": "Open installation guide", "Автоматическая проверка устройства недоступна.": "Automatic device detection is unavailable."});
+
+Object.assign(translations, {"Уведомления": "Notifications", "Все": "All", "Заказы": "Orders", "Акции": "Offers", "Система": "System", "Отметить всё прочитанным": "Mark all as read", "Нет уведомлений": "No notifications", "Добро пожаловать в eSIMur!": "Welcome to eSIMur!", "Теперь доступны избранные страны и новые настройки приложения.": "Favorite countries and new app settings are now available.", "← На главную": "← Back to home", "Непрочитанные уведомления": "Unread notifications"});
+
+Object.assign(translations, {"Умный подбор тарифа": "Smart plan finder", "Подберём интернет для вашей поездки": "Find a data plan for your trip", "Страна назначения": "Destination", "Продолжительность поездки": "Trip duration", "Необходимый интернет": "Required data", "Цель поездки": "Trip purpose", "Туризм": "Tourism", "Работа": "Work", "Учёба": "Study", "Другое": "Other", "Подобрать тариф": "Find a plan", "Рекомендуемый тариф": "Recommended plan", "Другие подходящие тарифы": "Other matching plans", "Ближайшие варианты": "Closest alternatives", "Точного совпадения нет. Проверьте объём интернета и срок действия.": "No exact match. Check the data allowance and validity.", "Тарифы для этой страны пока недоступны.": "Plans for this destination are not available yet.", "Открыть тарифы страны": "View destination plans", "Выберите страну": "Select destination", "Укажите срок от 1 до 365 дней.": "Enter a duration between 1 and 365 days.", "Любой объём": "Any data allowance"});
+
 const API = 'https://api.esimur.com';
 const $ = id => document.getElementById(id);
 const tg = window.Telegram?.WebApp;
@@ -1634,6 +1965,83 @@ function countryTariffs(code){
 return tariffs.filter(t=>t.country_code===code);
 }
 
+
+let favorites = new Set();
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem('esimur-favorites') || '[]'
+    );
+    if(Array.isArray(saved)){
+        favorites = new Set(saved.filter(v=>typeof v==='string'));
+    }
+}catch(e){}
+
+function toggleFavorite(code){
+    if(favorites.has(code)){
+        favorites.delete(code);
+    }else{
+        favorites.add(code);
+    }
+
+    try{
+        localStorage.setItem(
+            'esimur-favorites',
+            JSON.stringify([...favorites])
+        );
+    }catch(e){}
+
+    render();
+}
+
+function favoriteCard(c,pop=false){
+    const wrapper=element('div',undefined,'favorite-wrapper');
+    const card=countryButton(c,pop);
+    const selected=favorites.has(c.code);
+    const heart=element(
+        'button',
+        selected?'♥':'♡',
+        'favorite-heart'+(selected?' selected':'')
+    );
+
+    heart.type='button';
+    heart.setAttribute('aria-pressed',String(selected));
+    heart.setAttribute('aria-label',
+        tr(selected?'Удалить из избранного':'Добавить в избранное')
+        +' — '+c.name
+    );
+
+    heart.onclick=()=>toggleFavorite(c.code);
+
+    wrapper.append(card,heart);
+    return wrapper;
+}
+
+function renderFavorites(q,r){
+    let section=$('favoritesSection');
+
+    if(!section){
+        section=element('section');
+        section.id='favoritesSection';
+        $('popular').before(section);
+    }
+
+    section.replaceChildren();
+
+    const items=countries.filter(c=>favorites.has(c.code));
+
+    section.hidden=!!(q||r)||!items.length;
+
+    if(section.hidden)return;
+
+    const title=element('h2','♥ '+tr('Избранные страны'));
+    const list=element('div',undefined,'favorites-list');
+
+    list.append(...items.map(c=>favoriteCard(c)));
+
+    section.append(title,list);
+}
+
 function countryButton(c,pop=false){
 const b=element('button',undefined,pop?'':'country');
 const plans=countryTariffs(c.code);
@@ -1672,6 +2080,64 @@ b.onclick=()=>openCountry(c);
 return b;
 }
 
+
+let catalogView='list';
+
+try{
+    if(localStorage.getItem('esimur-catalog-view')==='grid'){
+        catalogView='grid';
+    }
+}catch(e){}
+
+function setCatalogView(view){
+    catalogView=view==='grid'?'grid':'list';
+
+    try{
+        localStorage.setItem('esimur-catalog-view',catalogView);
+    }catch(e){}
+
+    render();
+}
+
+function renderCatalogView(){
+    let toolbar=$('catalogViewToolbar');
+
+    if(!toolbar){
+        toolbar=element('div',undefined,'catalog-view-toolbar');
+        toolbar.id='catalogViewToolbar';
+        $('list').before(toolbar);
+    }
+
+    toolbar.replaceChildren();
+
+    const label=element('small',tr('Вид каталога'));
+    const controls=element('div',undefined,'catalog-view-controls');
+
+    [['list','☰','Список'],['grid','▦','Плитка']]
+    .forEach(([view,icon,title])=>{
+        const button=element(
+            'button',
+            icon+' '+tr(title),
+            'catalog-view-button'+
+            (catalogView===view?' active':'')
+        );
+
+        button.type='button';
+        button.setAttribute(
+            'aria-pressed',String(catalogView===view)
+        );
+
+        button.onclick=()=>setCatalogView(view);
+        controls.append(button);
+    });
+
+    toolbar.append(label,controls);
+
+    $('list').classList.toggle(
+        'catalog-grid',catalogView==='grid'
+    );
+}
+
 function render(){
 const q=$('search').value.trim().toLocaleLowerCase(appLanguage);
 const r=$('region').value;
@@ -1680,11 +2146,13 @@ const filtered=countries.filter(c=>
 (!r||c.region===r)&&
 (!q||matchesCountry(c,q)));
 
+renderFavorites(q,r);
+renderCatalogView();
 $('popular').hidden=!!(q||r);
 $('count').textContent=tr('Направления: ')+filtered.length;
 
 $('list').replaceChildren(
-...filtered.map(c=>countryButton(c))
+...filtered.map(c=>favoriteCard(c))
 );
 
 if(!filtered.length){
@@ -1695,7 +2163,7 @@ $('popularList').replaceChildren(
 ...['TR','AE','TH','EG','US','EU']
 .map(code=>countries.find(c=>c.code===code))
 .filter(Boolean)
-.map(c=>countryButton(c,true))
+.map(c=>favoriteCard(c,true))
 );
 }
 
@@ -2184,6 +2652,97 @@ $('otherText').textContent=e.message;
 }
 
 
+
+function renderSettings(){
+    $('otherTitle').textContent=tr('Настройки приложения');
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element(
+        'button',tr('← Назад в профиль'),'profile-link'
+    );
+    back.onclick=()=>renderProfile();
+    root.append(back);
+
+    function setting(label,options,value,onChange){
+        const card=element('div',undefined,'settings-card');
+        const title=element('label',tr(label));
+        const select=element('select');
+
+        options.forEach(([key,text])=>{
+            select.add(new Option(text,key));
+        });
+
+        select.value=value;
+        select.onchange=()=>onChange(select.value);
+
+        title.append(select);
+        card.append(title);
+        root.append(card);
+    }
+
+    setting(
+        'Язык приложения',
+        [['ru','Русский'],['en','English']],
+        appLanguage,
+        value=>{
+            if(value!==appLanguage){
+                $('language-toggle').click();
+            }
+        }
+    );
+
+    setting(
+        'Цветовая тема',
+        [['dark',tr('Тёмная')],['light',tr('Светлая')]],
+        document.documentElement.dataset.theme==='light'
+            ?'light':'dark',
+        value=>{
+            const current=
+                document.documentElement.dataset.theme==='light'
+                ?'light':'dark';
+
+            if(value!==current){
+                const button=$('theme-toggle');
+                if(button)button.click();
+            }
+            renderSettings();
+        }
+    );
+
+    setting(
+        'Вид каталога',
+        [['list',tr('Список')],['grid',tr('Плитка')]],
+        catalogView,
+        value=>setCatalogView(value)
+    );
+
+    const clear=element(
+        'button',tr('Очистить избранное'),'profile-link'
+    );
+
+    clear.onclick=()=>{
+        if(!window.confirm(
+            tr('Удалить все избранные страны?')
+        ))return;
+
+        favorites.clear();
+
+        try{
+            localStorage.removeItem('esimur-favorites');
+        }catch(e){}
+
+        render();
+        renderSettings();
+
+        root.append(element('p',tr('Избранное очищено')));
+    };
+
+    root.append(clear);
+    show('other');
+}
+
 async function renderProfile(){
     $('otherTitle').textContent=tr('Профиль');
     $('otherText').textContent=tr('Загрузка профиля…');
@@ -2249,7 +2808,17 @@ async function renderProfile(){
         root.append(button);
     });
 
-    const about=element('details',undefined,'support-card');
+
+const settingsButton=element(
+    'button',
+    '⚙ '+tr('Настройки приложения')+' →',
+    'profile-link'
+);
+
+settingsButton.onclick=()=>renderSettings();
+root.append(settingsButton);
+
+const about=element('details',undefined,'support-card');
 
     about.append(
         element('summary',tr('ℹ️ О сервисе eSIMur')),
@@ -2435,11 +3004,678 @@ function renderDeviceGuide(name,image){
     show('other');
 }
 
+
+
+const appNotifications=[
+    {
+        id:'smart-app-welcome-v1',
+        category:'system',
+        icon:'ℹ️',
+        title:'Добро пожаловать в eSIMur!',
+        text:'Теперь доступны избранные страны и новые настройки приложения.'
+    }
+];
+
+let readNotifications=new Set();
+let notificationFilter='all';
+
+try{
+    const saved=JSON.parse(
+        localStorage.getItem('esimur-notifications-read')||'[]'
+    );
+
+    if(Array.isArray(saved)){
+        readNotifications=new Set(saved);
+    }
+}catch(e){}
+
+function updateNotificationBadge(){
+    const badge=$('notificationBadge');
+    if(!badge)return;
+
+    const count=appNotifications.filter(
+        n=>!readNotifications.has(n.id)
+    ).length;
+
+    badge.textContent=String(count);
+    badge.hidden=count===0;
+}
+
+function saveNotificationState(){
+    try{
+        localStorage.setItem(
+            'esimur-notifications-read',
+            JSON.stringify([...readNotifications])
+        );
+    }catch(e){}
+
+    updateNotificationBadge();
+}
+
+function renderNotifications(){
+    $('otherTitle').textContent=tr('Уведомления');
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element(
+        'button',tr('← На главную'),'guide-back'
+    );
+
+    back.onclick=()=>show('home');
+
+    const filters=element(
+        'div',undefined,'notification-filters'
+    );
+
+    [
+        ['all','Все'],
+        ['orders','Заказы'],
+        ['offers','Акции'],
+        ['system','Система']
+    ].forEach(([key,label])=>{
+        const button=element(
+            'button',tr(label),
+            'catalog-view-button'+
+            (notificationFilter===key?' active':'')
+        );
+
+        button.setAttribute(
+            'aria-pressed',
+            String(notificationFilter===key)
+        );
+
+        button.onclick=()=>{
+            notificationFilter=key;
+            renderNotifications();
+        };
+
+        filters.append(button);
+    });
+
+    const markAll=element(
+        'button',
+        tr('Отметить всё прочитанным'),
+        'profile-link'
+    );
+
+    markAll.onclick=()=>{
+        appNotifications.forEach(
+            n=>readNotifications.add(n.id)
+        );
+
+        saveNotificationState();
+        renderNotifications();
+    };
+
+    root.append(back,filters,markAll);
+
+    const items=appNotifications.filter(
+        n=>notificationFilter==='all'||
+        n.category===notificationFilter
+    );
+
+    if(!items.length){
+        root.append(element(
+            'p',tr('Нет уведомлений')
+        ));
+    }
+
+    items.forEach(n=>{
+        const unread=!readNotifications.has(n.id);
+
+        const card=element(
+            'button',undefined,
+            'notification-card'+(unread?' unread':'')
+        );
+
+        const title=element(
+            'strong',n.icon+' '+tr(n.title)
+        );
+
+        const message=element('p',tr(n.text));
+
+        card.append(title,message);
+
+        card.onclick=()=>{
+            readNotifications.add(n.id);
+            saveNotificationState();
+            renderNotifications();
+        };
+
+        root.append(card);
+    });
+
+    show('other');
+}
+
+function initNotifications(){
+    const header=document.querySelector('.header-actions');
+
+    if(!header||$('notificationToggle'))return;
+
+    const button=element(
+        'button','🔔','notification-toggle'
+    );
+
+    button.id='notificationToggle';
+    button.type='button';
+    button.setAttribute(
+        'aria-label',tr('Уведомления')
+    );
+
+    const badge=element(
+        'span',undefined,'notification-badge'
+    );
+
+    badge.id='notificationBadge';
+
+    button.append(badge);
+
+    button.onclick=()=>{
+        notificationFilter='all';
+        renderNotifications();
+    };
+
+    header.prepend(button);
+    updateNotificationBadge();
+}
+
+document.addEventListener(
+    'DOMContentLoaded',initNotifications
+);
+
+
+function smartDataGB(value){
+    const text=String(value).trim().toLowerCase();
+
+    if(text==='unlimited')return Infinity;
+
+    const match=text.match(
+        /^([0-9]+(?:[.,][0-9]+)?)\s*(gb|mb|гб|мб)$/i
+    );
+
+    if(!match)return NaN;
+
+    const amount=Number(match[1].replace(',','.'));
+
+    return ['mb','мб'].includes(match[2])
+        ?amount/1000:amount;
+}
+
+function renderSmartFinder(){
+    $('otherTitle').textContent=
+        tr('Умный подбор тарифа');
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element(
+        'button',tr('← На главную'),'guide-back'
+    );
+
+    back.onclick=()=>show('home');
+
+    const form=element(
+        'div',undefined,'settings-card'
+    );
+
+    function field(label,control){
+        const row=element('label',tr(label));
+        row.append(control);
+        form.append(row);
+    }
+
+    const country=element('select');
+
+    country.add(new Option(
+        tr('Выберите страну'),''
+    ));
+
+    countries.forEach(c=>{
+        country.add(new Option(
+            c.flag+' '+c.name,c.code
+        ));
+    });
+
+    field('Страна назначения',country);
+
+    const days=element('input');
+
+    days.type='number';
+    days.min='1';
+    days.max='365';
+    days.step='1';
+    days.value='7';
+
+    field('Продолжительность поездки',days);
+
+    const data=element('select');
+
+    [
+        ['0',tr('Любой объём')],
+        ['1',localizedData('1 GB')],
+        ['3',localizedData('3 GB')],
+        ['5',localizedData('5 GB')],
+        ['10',localizedData('10 GB')],
+        ['20',localizedData('20 GB')],
+        ['unlimited',tr('Безлимитный интернет')]
+    ].forEach(([key,label])=>{
+        data.add(new Option(label,key));
+    });
+
+    data.value='5';
+
+    field('Необходимый интернет',data);
+
+    const purpose=element('select');
+
+    [
+        ['tourism','Туризм'],
+        ['work','Работа'],
+        ['study','Учёба'],
+        ['other','Другое']
+    ].forEach(([key,label])=>{
+        purpose.add(new Option(tr(label),key));
+    });
+
+    field('Цель поездки',purpose);
+
+    purpose.onchange=()=>{
+        data.value={
+            tourism:'5',
+            work:'10',
+            study:'10',
+            other:'0'
+        }[purpose.value];
+
+        result.replaceChildren();
+    };
+
+    const find=element(
+        'button',
+        '✨ '+tr('Подобрать тариф'),
+        'compatibility-check'
+    );
+
+    const result=element('div');
+
+    [country,days,data].forEach(control=>{
+        control.addEventListener('input',()=>{
+            result.replaceChildren();
+        });
+    });
+
+    find.onclick=()=>{
+        result.replaceChildren();
+
+        const c=countries.find(
+            item=>item.code===country.value
+        );
+
+        if(!c){
+            result.append(element(
+                'p',tr('Выберите страну')
+            ));
+            return;
+        }
+
+        const duration=Number(days.value);
+
+        if(!Number.isInteger(duration)||
+            duration<1||duration>365){
+
+            result.append(element(
+                'p',tr('Укажите срок от 1 до 365 дней.')
+            ));
+            return;
+        }
+
+        if(!catalogReady){
+            result.append(element(
+                'p',tr('Каталог пока недоступен.')
+            ));
+            return;
+        }
+
+        const required=data.value==='unlimited'
+            ?Infinity:Number(data.value);
+
+        const plans=countryTariffs(c.code)
+            .filter(t=>
+                Number.isFinite(Number(t.price))&&
+                Number(t.price)>0&&
+                Number(t.days)>0
+            );
+
+        if(!plans.length){
+            result.append(element(
+                'p',tr('Тарифы для этой страны пока недоступны.')
+            ));
+            return;
+        }
+
+        const matching=plans.filter(t=>
+            Number(t.days)>=duration&&
+            (
+                required===0||
+                smartDataGB(t.data)>=required
+            )
+        ).sort((a,b)=>a.price-b.price);
+
+        function penalty(t){
+            const gb=smartDataGB(t.data);
+
+            const dayGap=Math.max(
+                0,duration-Number(t.days)
+            )/duration;
+
+            let dataGap=0;
+
+            if(required===Infinity){
+                dataGap=gb===Infinity?0:1;
+            }else if(required>0){
+                dataGap=Number.isNaN(gb)
+                    ?1:Math.max(0,required-gb)/required;
+            }
+
+            return dayGap+dataGap;
+        }
+
+        const alternatives=[...plans].sort(
+            (a,b)=>penalty(a)-penalty(b)||
+                a.price-b.price
+        );
+
+        const selected=matching.length
+            ?matching.slice(0,3)
+            :alternatives.slice(0,3);
+
+        if(!matching.length){
+            result.append(
+                element('h3',tr('Ближайшие варианты')),
+                element('p',tr(
+                    'Точного совпадения нет. Проверьте объём интернета и срок действия.'
+                ))
+            );
+        }
+
+        selected.forEach((t,index)=>{
+            const card=element(
+                'div',undefined,'tariff-card'
+            );
+
+            if(matching.length){
+                card.append(element(
+                    'small',
+                    tr(index===0
+                        ?'Рекомендуемый тариф'
+                        :'Другие подходящие тарифы'),
+                    'tariff-label'
+                ));
+            }
+
+            card.append(
+                element('h3',c.flag+' '+c.name),
+                element('h2',
+                    localizedData(t.data),'tariff-data'
+                ),
+                element('p',
+                    tr('📅 Срок действия: ')+
+                    t.days+tr(' дн.')
+                ),
+                element('div',
+                    money(t.price),'tariff-price'
+                )
+            );
+
+            const button=element(
+                'button',
+                tr('Открыть тарифы страны'),
+                'primary'
+            );
+
+            button.onclick=()=>openCountry(c);
+
+            card.append(
+                button,
+                element('small',
+                    tr('Тестовый режим · Оплата отключена'),
+                    'tariff-note'
+                )
+            );
+
+            result.append(card);
+        });
+    };
+
+    form.append(find);
+
+    root.append(
+        back,
+        element('p',tr(
+            'Подберём интернет для вашей поездки'
+        )),
+        form,result
+    );
+
+    show('other');
+}
+
+function initSmartFinder(){
+    if($('smartFinderButton'))return;
+
+    const button=element(
+        'button',
+        '✨ '+tr('Умный подбор тарифа')+' →',
+        'smart-finder-button'
+    );
+
+    button.id='smartFinderButton';
+    button.type='button';
+    button.onclick=()=>renderSmartFinder();
+
+    $('search').before(button);
+}
+
+document.addEventListener(
+    'DOMContentLoaded',initSmartFinder
+);
+
+function renderCompatibility(){
+    $('otherTitle').textContent=
+        tr('Проверка совместимости');
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element(
+        'button',tr('← Центр помощи'),'guide-back'
+    );
+
+    back.onclick=()=>renderSupport();
+
+    const models={
+        Apple:[
+            'iPhone XS','iPhone XS Max','iPhone XR',
+            'iPhone 11','iPhone 11 Pro','iPhone 11 Pro Max',
+            'iPhone 12','iPhone 12 mini','iPhone 12 Pro',
+            'iPhone 12 Pro Max','iPhone 13',
+            'iPhone 13 mini','iPhone 13 Pro',
+            'iPhone 13 Pro Max','iPhone 14',
+            'iPhone 14 Plus','iPhone 14 Pro',
+            'iPhone 14 Pro Max','iPhone 15',
+            'iPhone 15 Plus','iPhone 15 Pro',
+            'iPhone 15 Pro Max','iPhone 16',
+            'iPhone 16 Plus','iPhone 16 Pro',
+            'iPhone 16 Pro Max','iPhone 16e',
+            'iPhone SE (2020)','iPhone SE (2022)'
+        ],
+        Samsung:[
+            'Galaxy S20','Galaxy S21','Galaxy S22',
+            'Galaxy S23','Galaxy S24','Galaxy S25',
+            'Galaxy S23 Ultra','Galaxy S24 Ultra',
+            'Galaxy S25 Ultra','Galaxy Z Flip 5',
+            'Galaxy Z Flip 6','Galaxy Z Fold 5',
+            'Galaxy Z Fold 6'
+        ],
+        Google:[
+            'Pixel 4','Pixel 4a','Pixel 5','Pixel 6',
+            'Pixel 6a','Pixel 6 Pro','Pixel 7',
+            'Pixel 7a','Pixel 7 Pro','Pixel 8',
+            'Pixel 8a','Pixel 8 Pro','Pixel 9',
+            'Pixel 9 Pro','Pixel 9 Pro XL'
+        ],
+        Other:[]
+    };
+
+    const images={
+        Apple:'iphone.png',
+        Samsung:'samsung.png',
+        Google:'pixel.png',
+        Other:'android.png'
+    };
+
+    const card=element(
+        'div',undefined,'settings-card'
+    );
+
+    const picture=element(
+        'img',undefined,'compatibility-phone'
+    );
+
+    picture.src='./images/iphone.png';
+    picture.alt='';
+
+    const brandLabel=element(
+        'label',tr('Производитель')
+    );
+
+    const brand=element('select');
+
+    Object.keys(models).forEach(key=>{
+        brand.add(new Option(
+            key==='Other'
+                ?tr('Другой производитель'):key,
+            key
+        ));
+    });
+
+    brandLabel.append(brand);
+
+    const modelLabel=element(
+        'label',tr('Модель устройства')
+    );
+
+    const model=element('select');
+    modelLabel.append(model);
+
+    const result=element('div');
+
+    function updateModels(){
+        model.replaceChildren();
+
+        model.add(new Option(
+            tr('Выберите модель'),''
+        ));
+
+        models[brand.value].forEach(name=>{
+            model.add(new Option(name,name));
+        });
+
+        model.add(new Option(
+            tr('Другая модель'),'other'
+        ));
+
+        picture.src='./images/'+images[brand.value];
+        result.replaceChildren();
+    }
+
+    brand.onchange=updateModels;
+    model.onchange=()=>result.replaceChildren();
+
+    const check=element(
+        'button',
+        tr('Проверить устройство'),
+        'compatibility-check'
+    );
+
+    check.onclick=()=>{
+        result.replaceChildren();
+
+        const known=models[brand.value]
+            .includes(model.value);
+
+        const answer=element(
+            'div',undefined,'settings-card'
+        );
+
+        answer.append(
+            element('h3',
+                known
+                    ?tr('Модель обычно поддерживает eSIM')
+                    :tr('Требуется ручная проверка')
+            ),
+            element('p',tr(
+                'Совместимость зависит от региона выпуска и версии устройства.'
+            )),
+            element('p',tr(
+                'Проверьте наличие пункта «Добавить eSIM» в настройках смартфона.'
+            )),
+            element('p',tr(
+                'Убедитесь, что устройство не заблокировано оператором.'
+            ))
+        );
+
+        const guide=element(
+            'button',
+            tr('Открыть инструкцию'),
+            'profile-link'
+        );
+
+        guide.onclick=()=>renderDeviceGuide(
+            brand.value==='Other'
+                ?'Android':brand.value,
+            images[brand.value]
+        );
+
+        answer.append(guide);
+        result.append(answer);
+    };
+
+    card.append(
+        picture,brandLabel,modelLabel,check
+    );
+
+    root.append(
+        back,card,result,
+        element('small',tr(
+            'Автоматическая проверка устройства недоступна.'
+        ))
+    );
+
+    updateModels();
+    show('other');
+}
+
 function renderSupport(){
     $('otherTitle').textContent=tr('Центр помощи');
 
     const root=$('otherText');
     root.replaceChildren();
+
+    const compatibilityButton=element(
+        'button',
+        '📱 '+tr('Проверить совместимость')+' →',
+        'profile-link'
+    );
+
+    compatibilityButton.onclick=
+        ()=>renderCompatibility();
+
+    root.append(compatibilityButton);
+
+
 
     const hero=element('div',undefined,'help-hero');
 
