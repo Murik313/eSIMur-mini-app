@@ -2824,12 +2824,12 @@ const settingsButton=element(
 settingsButton.onclick=()=>renderSettings();
 root.append(settingsButton);
 
-const about=element('details',undefined,'support-card');
-
-    about.append(
-        element('summary',tr('ℹ️ О сервисе eSIMur')),
-        element('p',tr('Мобильный интернет для путешествий. Сервис работает в тестовом режиме.'))
+const about=element('button',
+        appLanguage==='en'?'ℹ️ About the app →':'ℹ️ О приложении →',
+        'profile-link'
     );
+
+    about.onclick=()=>renderLegalAbout();
 
     root.append(
         about,
@@ -2848,6 +2848,81 @@ const about=element('details',undefined,'support-card');
 
 
 
+
+function renderLegalAbout(){
+    const en=appLanguage==='en';
+    $('otherTitle').textContent=en?'About the app':'О приложении';
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element('button',
+        en?'← Profile':'← Профиль','guide-back');
+
+    back.onclick=()=>renderProfile();
+
+    const hero=element('div',undefined,'help-hero');
+
+    hero.append(
+        element('span','ESIMUR','help-badge'),
+        element('h2','eSIMur'),
+        element('p',en
+            ?'Mobile internet for travellers'
+            :'Мобильный интернет для путешествий'),
+        element('small','Version 2.0')
+    );
+
+    root.append(back,hero);
+
+    const documents=[
+        ['📄','Публичная оферта','Public offer','offer'],
+        ['🛡️','Политика конфиденциальности','Privacy policy','privacy'],
+        ['📋','Пользовательское соглашение','Terms of use','terms']
+    ];
+
+    root.append(element('h2',
+        en?'Legal documents':'Юридические документы',
+        'help-heading'));
+
+    documents.forEach(([icon,ru,eng,file])=>{
+        const button=element('button',
+            icon+' '+(en?eng:ru)+' →','profile-link');
+
+        button.onclick=()=>renderLegalDocument(file,en?eng:ru);
+        root.append(button);
+    });
+
+    root.append(element('p',
+        en?'Draft documents — pending approval'
+          :'Проекты документов — на согласовании',
+        'profile-version'));
+
+    root.append(element('p',
+        '© 2026 eSIMur','profile-version'));
+}
+
+function renderLegalDocument(file,title){
+    $('otherTitle').textContent=title;
+
+    const root=$('otherText');
+    root.replaceChildren();
+
+    const back=element('button',
+        appLanguage==='en'?'← About the app':'← О приложении',
+        'guide-back');
+
+    back.onclick=()=>renderLegalAbout();
+
+    const frame=document.createElement('iframe');
+    frame.src='./legal/'+file+(appLanguage==='en'?'-en':'')+'.html';
+    frame.title=title;
+    frame.style.width='100%';
+    frame.style.height='70vh';
+    frame.style.border='0';
+    frame.style.borderRadius='18px';
+
+    root.append(back,frame);
+}
 
 function renderDeviceGuide(name,image){
 
