@@ -2188,6 +2188,13 @@ throw new Error(tr('Некорректный каталог'));
 tariffs=result.tariffs;
 const priceResult=await api('/country-prices','GET',false);
 aloCountryPrices=priceResult.prices||{};
+if(Array.isArray(priceResult.tariffs)){
+    tariffs=priceResult.tariffs.map(t=>({
+        ...t,
+        preview:true
+    }));
+}
+
 catalogReady=true;
 $('connection').textContent=tr('● Сервер подключён');
 $('connection').style.color='#4ade80';
@@ -2453,7 +2460,10 @@ credit.append(
                 'button',tr('Выбрать тариф'),'primary'
             );
 
-            button.onclick=()=>confirmOrder(t);
+            
+button.disabled=true;
+button.textContent=tr('Скоро в продаже');
+
 
             card.append(
                 button,
