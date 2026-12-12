@@ -2055,7 +2055,9 @@ const plans=countryTariffs(c.code);
 const flag=element('span',c.flag,'flag');
 const name=element('span',c.name);
 const price=element('span',
-plans.length
+Number(aloCountryPrices[c.code])>0
+?tr('от ')+money(aloCountryPrices[c.code])
+:plans.length
 ?tr('от ')+money(Math.min(...plans.map(t=>t.price)))
 :catalogReady?tr('Уточняется'):'—',
 'price');
@@ -2173,6 +2175,8 @@ $('popularList').replaceChildren(
 );
 }
 
+let aloCountryPrices = {};
+
 async function loadCatalog(){
 try{
 const result=await api('/catalog','GET',false);
@@ -2182,6 +2186,8 @@ throw new Error(tr('Некорректный каталог'));
 }
 
 tariffs=result.tariffs;
+const priceResult=await api('/country-prices','GET',false);
+aloCountryPrices=priceResult.prices||{};
 catalogReady=true;
 $('connection').textContent=tr('● Сервер подключён');
 $('connection').style.color='#4ade80';
