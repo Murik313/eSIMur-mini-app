@@ -2461,8 +2461,18 @@ credit.append(
             );
 
             
-button.disabled=true;
-button.textContent=tr('Скоро в продаже');
+button.disabled=false;
+button.textContent=tr('Выбрать тариф');
+
+button.onclick=()=>{
+    const message='Мы готовим запуск оплаты eSIM. Покупка станет доступна после официального запуска сервиса.';
+
+    if(window.Telegram?.WebApp?.showAlert){
+        window.Telegram.WebApp.showAlert(message);
+    }else{
+        alert(message);
+    }
+};
 
 
             card.append(
