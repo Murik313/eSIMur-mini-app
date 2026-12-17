@@ -325,6 +325,16 @@ nav button.active span{
     font-size:28px;
     margin:16px 0;
 }
+.tariff-variant{
+    display:inline-block;
+    margin:-6px 0 12px;
+    padding:3px 10px;
+    border:1px solid #38bdf860;
+    border-radius:999px;
+    color:#38bdf8;
+    font-size:12px;
+    font-weight:700;
+}
 
 .tariff-price{
     border-top:1px solid #293d55;
@@ -1475,9 +1485,45 @@ html[data-theme="light"] .smart-finder-button{
 #popularList .favorite-wrapper > button:first-child{
     padding-right:16px;
 }
+
+/* Покупка и экран заказа */
+.co-label{display:block;font-size:13px;color:#a5b8ce;margin-bottom:8px}
+.co-input{width:100%;padding:14px;border-radius:14px;border:1px solid #293d55;background:#0b1626;color:inherit;font:inherit;margin-bottom:10px}
+.co-msg{margin:12px 0 0;min-height:1em;font-size:14px}
+.co-status{text-align:center}
+.co-emoji{font-size:44px;line-height:1.2}
+.co-spinner{width:28px;height:28px;margin:14px auto 0;border:3px solid #38bdf840;border-top-color:#38bdf8;border-radius:50%;animation:co-spin 1s linear infinite}
+@keyframes co-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.co-spinner{animation:none}}
+.co-issued{border-color:#4ade8060}
+.co-issue_failed,.co-canceled{border-color:#fca5a560}
+.co-qr{display:block;width:230px;max-width:100%;margin:6px auto 14px;border-radius:14px;background:#fff;padding:10px;image-rendering:pixelated}
+.co-hint{display:block;margin-bottom:12px;color:#94a3b8}
+.co-copy{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid #293d55}
+.co-copy>div{min-width:0}
+.co-copy small{display:block;color:#94a3b8;margin-bottom:4px}
+.co-code{display:block;word-break:break-all;font-size:14px}
+.co-copybtn,.co-secondary{border:1px solid #38bdf860;background:transparent;color:#38bdf8;border-radius:12px;padding:10px 12px;font:inherit;font-size:13px;white-space:nowrap}
+.co-secondary{width:100%;margin-top:12px;white-space:normal}
+.co-guide{margin-top:14px;font-size:14px}
+.co-guide summary{font-weight:700;margin-bottom:8px}
+.co-guide li{margin:6px 0;color:#a5b8ce}
+.co-card h2{font-size:18px;margin:8px 0}
+.co-badge{margin:4px 0 0;font-weight:600}
+.co-b-issued{color:#4ade80}
+.co-b-issue_failed,.co-b-canceled{color:#fca5a5}
+.co-empty{text-align:center}
+.co-resume{border-color:#38bdf860}
+html[data-theme="light"] .co-input{background:#fff;border-color:#d8d2c4}
+html[data-theme="light"] .co-label,html[data-theme="light"] .co-copy small,html[data-theme="light"] .co-guide li{color:#52606f}
+html[data-theme="light"] .co-copy{border-color:#e3ddd0}
+html[data-theme="light"] .co-copybtn,html[data-theme="light"] .co-secondary{color:#0098CF;border-color:#0098CF80}
+html[data-theme="light"] .co-b-issued{color:#15803d}
+html[data-theme="light"] .co-b-issue_failed,html[data-theme="light"] .co-b-canceled{color:#b91c1c}
 </style>
 
 <link rel="stylesheet" href="./care.css">
+<script src="./mock.js"></script>
 <script src="./care-attachments.js"></script>
 <script src="./care-offline.js"></script>
 <script src="./care-assistant.js"></script>
@@ -1500,11 +1546,12 @@ html[data-theme="light"] .smart-finder-button{
 (function(){
     const root = document.documentElement;
     const button = document.getElementById('theme-toggle');
-    let theme = 'dark';
+    let theme = (window.Telegram?.WebApp?.colorScheme==='light')?'light':'dark';
 
     try {
-        if(localStorage.getItem('esimur-theme') === 'light'){
-            theme = 'light';
+        const savedTheme = localStorage.getItem('esimur-theme');
+        if(savedTheme === 'light' || savedTheme === 'dark'){
+            theme = savedTheme;
         }
     } catch(e){}
 
@@ -1535,7 +1582,7 @@ html[data-theme="light"] .smart-finder-button{
 <small id="hello">Добро пожаловать!</small>
 <h2>Весь мир на связи 🌍</h2>
 <p>Мобильный интернет для путешествий</p>
-<small>Тестовый режим · Оплата отключена</small>
+<small>Оплата картой через Т-Банк</small>
 <img src="./images/home-banner.png"
      class="help-illustration home-illustration"
      alt="Весь мир на связи">
@@ -1614,7 +1661,8 @@ const translations = {
     'Добро пожаловать!': 'Welcome!',
     'Весь мир на связи 🌍': 'Stay connected worldwide 🌍',
     'Мобильный интернет для путешествий': 'Mobile internet for travel',
-    'Тестовый режим · Оплата отключена': 'Test mode · Payments disabled',
+    'Оплата картой через Т-Банк': 'Card payment via T-Bank',
+    'Выберите тариф и оплатите картой': 'Choose a plan and pay by card',
     'Популярные направления': 'Popular destinations',
     'Найти страну…': 'Find a country…',
     'Поиск страны': 'Search countries',
@@ -1835,7 +1883,6 @@ tg?.expand();
 let tariffs = [];
 let catalogReady = false;
 let currentTab = 'home';
-let creatingOrder = false;
 
 const groups = {
 'Европа':'EU AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI FR GB GR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA XK RU',
@@ -1933,7 +1980,9 @@ function money(value){
 return Number(value).toLocaleString('ru-RU')+' ₽';
 }
 
-async function api(path,method='GET',auth=true){
+async function api(path,method='GET',auth=true,body){
+if(window.__mockApi)return window.__mockApi(path,method,body);
+
 const headers={};
 
 if(auth){
@@ -1943,21 +1992,53 @@ throw new Error(tr('Откройте приложение через Telegram.')
 headers['X-Telegram-Init-Data']=tg.initData;
 }
 
-const response=await fetch(API+path,{
-method,
-headers,
-cache:'no-store'
-});
+const options={method,headers,cache:'no-store'};
+
+if(body!==undefined){
+headers['Content-Type']='application/json';
+options.body=JSON.stringify(body);
+}
+
+let response;
+const ctl=new AbortController();
+const apiTimer=setTimeout(()=>ctl.abort(),15000);
+options.signal=ctl.signal;
+try{
+response=await fetch(API+path,options);
+}catch(e){
+clearTimeout(apiTimer);
+const err=new Error(tr('Нет соединения с сервером. Проверьте интернет и повторьте.'));
+err.network=true;
+throw err;
+}
 
 if(response.status===401){
-throw new Error(tr('Авторизация недоступна. Закройте и заново откройте приложение.'));
+const err=new Error(tr('Авторизация недоступна. Закройте и заново откройте приложение.'));
+err.status=401;
+throw err;
 }
 
 if(!response.ok){
-throw new Error(tr('Ошибка сервера: ')+response.status);
+let detail='';
+try{
+const j=await response.json();
+if(typeof j?.detail==='string')detail=j.detail;
+}catch(e){}
+const err=new Error(tr('Ошибка сервера: ')+response.status);
+err.status=response.status;
+err.detail=detail;
+throw err;
 }
 
-return response.json();
+try{
+return await response.json();
+}catch(e){
+const err=new Error(tr('Ошибка сервера: ')+response.status);
+err.status=response.status;
+throw err;
+}finally{
+clearTimeout(apiTimer);
+}
 }
 
 function show(id){
@@ -2416,7 +2497,7 @@ credit.append(
     $('status').textContent=!catalogReady
         ?tr('Каталог пока недоступен.')
         :plans.length
-        ?tr('Тестовые тарифы. Оплата отключена.')
+        ?tr('Выберите тариф и оплатите картой')
         :tr('Тарифы появятся после подключения поставщика.');
 
     if(!plans.length)return;
@@ -2451,6 +2532,7 @@ credit.append(
             card.append(
                 element('small',tr('ТАРИФ ESIMUR'),'tariff-label'),
                 element('h2',data,'tariff-data'),
+                ...(t.variant?[element('small',t.variant,'tariff-variant')]:[]),
                 element('p',tr('📅 Срок действия: ')+t.days+tr(' дн.')),
                 element('p',tr('📱 Цифровая eSIM')),
                 element('div',money(t.price),'tariff-price')
@@ -2464,21 +2546,13 @@ credit.append(
 button.disabled=false;
 button.textContent=tr('Выбрать тариф');
 
-button.onclick=()=>{
-    const message='Мы готовим запуск оплаты eSIM. Покупка станет доступна после официального запуска сервиса.';
-
-    if(window.Telegram?.WebApp?.showAlert){
-        window.Telegram.WebApp.showAlert(message);
-    }else{
-        alert(message);
-    }
-};
+button.onclick=()=>confirmOrder(t);
 
 
             card.append(
                 button,
                 element('small',
-                    tr('Тестовый режим · Оплата отключена'),
+                    tr('Оплата картой через Т-Банк'),
                     'tariff-note'
                 )
             );
@@ -2495,195 +2569,6 @@ button.onclick=()=>{
 
     renderPlans([...plans].sort((a,b)=>a.price-b.price));
 }
-
-function confirmOrder(t){
-    $('plans').replaceChildren();
-    $('countryTitle').textContent=tr('Оформление заказа');
-    $('status').textContent=tr('Проверьте выбранный тариф');
-
-    const card=element('div',undefined,'checkout-card');
-
-    const data=t.data.toLowerCase()==='unlimited'
-        ?tr('Безлимит')
-        :localizedData(t.data);
-
-    card.append(
-        element('small',tr('ВАШ ЗАКАЗ')),
-        element('h2',t.flag+' '+(countries.find(c=>c.code===t.country_code)?.name || t.country))
-    );
-
-    const rows=[
-        [tr('🌐 Интернет'),data],
-        [tr('📅 Срок действия'),t.days+tr(' дн.')],
-        [tr('📱 Тип SIM'),'eSIM']
-    ];
-
-    rows.forEach(([label,value])=>{
-        const row=element('div',undefined,'checkout-row');
-
-        row.append(
-            element('span',label),
-            element('strong',value)
-        );
-
-        card.append(row);
-    });
-
-    const total=element('div',undefined,'checkout-total');
-
-    total.append(
-        element('small',tr('Итого')),
-        element('h2',money(t.price))
-    );
-
-    card.append(total);
-
-    const notice=element('div',undefined,'note');
-
-    notice.append(
-        element('strong',tr('🛡 Тестовый заказ')),
-        element('p',tr('Деньги не списываются.'))
-    );
-
-    const button=element(
-        'button',tr('Создать тестовый заказ'),'primary'
-    );
-
-    const back=element(
-        'button',tr('← Вернуться к тарифам'),'checkout-back'
-    );
-
-    const message=element('p','');
-
-    back.onclick=()=>{
-        const country=countries.find(c=>c.code===t.country_code);
-        if(country)openCountry(country);
-    };
-
-    button.onclick=async()=>{
-        if(creatingOrder)return;
-
-        creatingOrder=true;
-        button.disabled=true;
-        back.disabled=true;
-        button.textContent=tr('Создание заказа…');
-
-        try{
-            const order=await api(
-                '/orders?tariff_id='+encodeURIComponent(t.id),
-                'POST'
-            );
-
-            message.textContent=tr('Заказ №')+order.order_id+tr(' создан');
-            button.textContent=tr('Заказ создан');
-
-            document.querySelector('[data-tab="esim"]').click();
-
-        }catch(e){
-            message.textContent=e.message;
-            message.className='error';
-            button.disabled=false;
-            back.disabled=false;
-            button.textContent=tr('Повторить');
-        }finally{
-            creatingOrder=false;
-        }
-    };
-
-    $('plans').append(
-        card,notice,button,back,message
-    );
-}
-
-async function renderMyEsim(){
-$('otherTitle').textContent=tr('Мои eSIM');
-$('otherText').textContent=tr('Загрузка заказов…');
-show('other');
-
-try{
-const result=await api('/orders');
-
-if(currentTab!=='esim')return;
-
-if(!Array.isArray(result.orders)){
-throw new Error(tr('Некорректный список заказов'));
-}
-
-const orders=result.orders;
-const root=$('otherText');
-root.replaceChildren();
-
-const hero=element('div',undefined,'hero esim-hero');
-hero.append(
-element('small',tr('Личный кабинет eSIMur')),
-element('h2',tr('Ваши eSIM')),
-element('p',tr('Управляйте интернетом в путешествиях'))
-);
-
-root.append(hero);
-
-const stats=element('div',undefined,'stats');
-
-const active=element('div',undefined,'note');
-active.append(
-element('small',tr('Активные eSIM')),
-element('h2','0')
-);
-
-const tests=element('div',undefined,'note');
-tests.append(
-element('small',tr('Тестовые заказы')),
-element('h2',String(orders.filter(o=>o.status==='test').length))
-);
-
-stats.append(active,tests);
-root.append(stats);
-
-if(!orders.length){
-root.append(element('p',tr('У вас пока нет заказов.')));
-}
-
-orders.forEach(o=>{
-const card=element('div',undefined,'note');
-card.style.background='#142236';
-
-const tariff=tariffs.find(t=>t.country===o.country);
-const flag=tariff?.flag||'🌍';
-
-card.append(
-element('small',tr('Заказ №')+o.id),
-element('h2',flag+' '+localizedCountry(tariff?.country_code,o.country)),
-element('p',localizedTariff(o.tariff)),
-element('p',tr('Стоимость: ')+money(o.price)),
-element('p',tr('Статус: ')+(o.status==='test'
-?tr('Тестовый заказ'):o.status))
-);
-
-const install=element('div',undefined,'note');
-install.style.textAlign='center';
-
-install.append(
-element('h2','▦'),
-element('p',tr('Установка пока недоступна')),
-element('small',tr('Поставщик eSIM ещё не подключён'))
-);
-
-card.append(install);
-root.append(card);
-});
-
-const button=element('button',tr('+ Выбрать новую eSIM'),'primary');
-button.onclick=()=>document.querySelector('[data-tab="home"]').click();
-root.append(button);
-
-}catch(e){
-if(currentTab==='esim'){
-$('otherText').textContent=e.message;
-}
-}
-}
-
-
 
 function renderSettings(){
     $('otherTitle').textContent=tr('Настройки приложения');
@@ -2863,9 +2748,9 @@ const about=element('button',
     );
 
     try{
-        const result=await api('/orders');
-        orderCount.textContent=Array.isArray(result.orders)
-            ?String(result.orders.length)
+        const result=await api('/my-esims');
+        orderCount.textContent=Array.isArray(result.items)
+            ?String(result.items.length)
             :'—';
     }catch(e){
         orderCount.textContent='—';
@@ -3527,6 +3412,7 @@ function renderSmartFinder(){
                 element('h2',
                     localizedData(t.data),'tariff-data'
                 ),
+                ...(t.variant?[element('small',t.variant,'tariff-variant')]:[]),
                 element('p',
                     tr('📅 Срок действия: ')+
                     t.days+tr(' дн.')
@@ -3547,7 +3433,7 @@ function renderSmartFinder(){
             card.append(
                 button,
                 element('small',
-                    tr('Тестовый режим · Оплата отключена'),
+                    tr('Оплата картой через Т-Банк'),
                     'tariff-note'
                 )
             );
@@ -3914,6 +3800,7 @@ $('back').onclick=()=>show('home');
 
 document.querySelectorAll('nav button').forEach(b=>{
 b.onclick=()=>{
+if(window.stopOrderPolling)window.stopOrderPolling();
 currentTab=b.dataset.tab;
 
 document.querySelectorAll('nav button').forEach(x=>
@@ -3936,5 +3823,6 @@ render();
 loadCatalog();
 loadProfile();
 </script>
+<script src="./checkout.js"></script>
 </body>
 </html>
