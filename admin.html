@@ -1494,5 +1494,353 @@ document.querySelector(
 ).addEventListener("click", loadTariffs);
     load();
 </script>
+<!-- ESIMUR GIFTS -->
+<style>
+#giftPanel{
+position:fixed;inset:0;z-index:9999;
+background:#080f1c;color:#eef6ff;
+overflow:auto;padding:20px;
+}
+#giftPanel[hidden]{display:none!important}
+#giftPanel .giftBox{max-width:640px;margin:auto}
+#giftPanel label{display:block;margin:16px 0 6px}
+#giftPanel select,#giftPanel input,#giftPanel button{
+width:100%;padding:13px;border-radius:12px;
+font:inherit;margin-bottom:8px;
+}
+#giftPanel select,#giftPanel input{
+background:#142236;color:white;border:1px solid #29384d;
+}
+#giftPanel button{background:#38bdf8;color:#080f1c;border:0}
+#giftPanel button:disabled{opacity:.5}
+#giftPanel h2{color:#38bdf8}
+#giftPanel article{
+background:#142236;border:1px solid #29384d;
+padding:14px;border-radius:14px;margin:10px 0;
+}
+</style>
+
+<section id="giftPanel" hidden>
+<div class="giftBox">
+<button id="giftClose">← Вернуться в админ-панель</button>
+<h2>🎁 Подарочные eSIM</h2>
+
+<label>Страна</label>
+<select id="giftCountry"></select>
+
+<label>Тариф</label>
+<select id="giftTariff"></select>
+
+<label>Количество eSIM</label>
+<input id="giftQty" type="number" min="1" max="1" value="1" readonly>
+
+<p>Предварительная закупочная стоимость</p>
+<h2 id="giftTotal">—</h2>
+<p id="giftUpdated"></p>
+
+<button id="giftCreate" disabled>Создать заявку на выпуск</button>
+<p id="giftStatus"></p>
+
+<h2>История подарков</h2>
+<div id="giftHistory"></div>
+</div>
+</section>
+
+<script>
+(function(){
+const base="https://api.esimur.com/admin/gifts";
+const tg=window.Telegram?.WebApp;
+const el=id=>document.getElementById(id);
+let packages=[];
+let requestId=null;
+
+if(!tg?.initData)return;
+
+const open=document.createElement("button");
+open.textContent="🎁 Подарочные eSIM";
+open.className="primary";
+open.style.width="100%";
+open.style.margin="12px 0";
+
+const anchor=document.querySelector(".header");
+if(anchor)anchor.after(open);
+else (document.querySelector("main") || document.body).prepend(open);
+
+async function api(path,method="GET",body=null){
+const r=await fetch(base+path,{
+method,
+cache:"no-store",
+headers:{
+"Content-Type":"application/json",
+"X-Telegram-Init-Data":tg.initData
+},
+...(body===null?{}:{body:JSON.stringify(body)})
+});
+if(!r.ok)throw new Error("Ошибка API: "+r.status);
+return r.json();
+}
+
+function option(value,label){
+const o=document.createElement("option");
+o.value=value;
+o.textContent=label;
+return o;
+}
+
+function money(n){return (n/100).toFixed(2)+" ₽"}
+
+function update(){
+const p=packages.find(x=>x.id===el("giftTariff").value);
+const qty=Number(el("giftQty").value);
+const valid=p&&Number.isInteger(qty)&&qty>=1&&qty<=1;
+
+el("giftTotal").textContent=valid?
+money(p.purchase_kopecks*qty):"—";
+
+el("giftCreate").disabled=!valid;
+}
+
+function tariffs(){
+el("giftTariff").replaceChildren();
+
+for(const p of packages.filter(
+x=>x.country===el("giftCountry").value)){
+el("giftTariff").appendChild(option(
+p.id,p.data+" / "+p.days+" дн. / "+money(p.purchase_kopecks)
+));
+}
+requestId=null;
+update();
+}
+
+
+// GIFT LIVE UI
+
+function action(label,fn){
+    const btn=document.createElement("button");
+    btn.textContent=label;
+    btn.type="button";
+    btn.style.marginTop="8px";
+    btn.onclick=async()=>{
+        btn.disabled=true;
+        try{
+            await fn();
+        }catch(e){
+            el("giftStatus").textContent=e.message;
+        }finally{
+            btn.disabled=false;
+        }
+    };
+    return btn;
+}
+
+async function showProfile(g,card){
+    const result=await api("/"+g.id+"/profile");
+
+    if(result.status!=="issued" || !result.qr_base64){
+        el("giftStatus").textContent=
+            "Статус выпуска: "+result.status;
+        return;
+    }
+
+    card.querySelector(".liveProfile")?.remove();
+
+    const box=document.createElement("div");
+    box.className="liveProfile";
+
+    const img=document.createElement("img");
+    img.src="data:image/png;base64,"+result.qr_base64;
+    img.style.cssText=
+        "width:100%;max-width:280px;border-radius:16px;display:block;margin:14px auto";
+
+    box.appendChild(img);
+
+    if(result.iccid){
+        const info=document.createElement("p");
+        info.textContent="ICCID: "+result.iccid;
+        box.appendChild(info);
+    }
+
+    box.appendChild(action("Скачать QR-код",()=>{
+        const link=document.createElement("a");
+        link.href=img.src;
+        link.download="ESIMUR-"+g.id+".png";
+        link.click();
+    }));
+
+    box.appendChild(action("Скопировать LPA",async()=>{
+        await navigator.clipboard.writeText(result.lpa);
+        el("giftStatus").textContent="LPA скопирован";
+    }));
+
+    if(result.activation_code){
+        box.appendChild(action(
+            "Скопировать код активации",async()=>{
+                await navigator.clipboard.writeText(
+                    result.activation_code
+                );
+                el("giftStatus").textContent="Код скопирован";
+            }
+        ));
+    }
+
+    if(result.smdp_address){
+        box.appendChild(action("Скопировать SM-DP+",async()=>{
+            await navigator.clipboard.writeText(
+                result.smdp_address
+            );
+            el("giftStatus").textContent="SM-DP+ скопирован";
+        }));
+    }
+
+    box.appendChild(action("Установить на iPhone",()=>{
+        const url=
+            "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata="+
+            encodeURIComponent(result.lpa);
+        tg.openLink(url);
+    }));
+
+    box.appendChild(action("Скрыть QR-код",()=>{
+        box.remove();
+    }));
+
+    card.appendChild(box);
+}
+
+async function history(){
+    const result=await api("/history");
+    const root=el("giftHistory");
+    root.replaceChildren();
+
+    const names={
+        awaiting_approval:"Ожидает подтверждения",
+        submitting:"Отправляется в ALO",
+        processing:"Выпускается",
+        issued:"Выпущена",
+        failed:"Ошибка выпуска"
+    };
+
+    for(const g of result.data){
+        const card=document.createElement("article");
+
+        card.style.cssText=
+            "background:#142236;padding:16px;border-radius:16px;margin:12px 0";
+
+        const title=document.createElement("h3");
+        title.textContent=g.country+" · "+money(g.cost_kopecks);
+        card.appendChild(title);
+
+        const detail=document.createElement("p");
+        detail.textContent=g.tariff_id+" · "+g.qty+" шт.";
+        card.appendChild(detail);
+
+        const status=document.createElement("p");
+        status.textContent=names[g.status]||g.status;
+        card.appendChild(status);
+
+        if(g.status==="awaiting_approval" && g.qty===1){
+            const buy=action("Выпустить eSIM",async()=>{
+                const ok=confirm(
+                    "РЕАЛЬНАЯ ПОКУПКА eSIM\n\n"+
+                    g.country+"\n"+
+                    g.tariff_id+"\n"+
+                    "Стоимость: "+money(g.cost_kopecks)+
+                    "\n\nПодтвердить списание с баланса ALO?"
+                );
+
+                if(!ok)return;
+
+                el("giftStatus").textContent="Выпускаем eSIM…";
+
+                try{
+                    await api("/"+g.id+"/issue","POST",{
+                        confirmed_cost:g.cost_kopecks
+                    });
+
+                    el("giftStatus").textContent=
+                        "Заказ отправлен в ALO";
+                }catch(e){
+                    el("giftStatus").textContent=
+                        "Проверьте статус заказа. Не создавайте повторную заявку.";
+                }
+
+                await history();
+            });
+
+            buy.style.background="#16a34a";
+            buy.style.color="white";
+            card.appendChild(buy);
+        }
+
+        if(g.status==="processing" || g.status==="issued"){
+            card.appendChild(action(
+                g.status==="issued" ?
+                "Показать QR-код" : "Проверить готовность",
+                ()=>showProfile(g,card)
+            ));
+        }
+
+        if(g.status==="submitting"){
+            card.appendChild(action(
+                "Обновить статус",history
+            ));
+        }
+
+        root.appendChild(card);
+    }
+
+    if(!result.data.length){
+        root.textContent="Пока нет заявок";
+    }
+}
+
+open.onclick=async()=>{
+el("giftPanel").hidden=false;
+el("giftCreate").disabled=true;
+try{
+const result=await api("/catalog");
+packages=result.data;
+el("giftUpdated").textContent="Каталог от "+result.updated_at;
+el("giftCountry").replaceChildren();
+
+for(const name of [...new Set(
+packages.map(p=>p.country))].sort()){
+el("giftCountry").appendChild(option(name,name));
+}
+
+tariffs();
+await history();
+}catch(e){el("giftStatus").textContent=e.message}
+};
+
+el("giftClose").onclick=()=>el("giftPanel").hidden=true;
+el("giftCountry").onchange=tariffs;
+el("giftTariff").onchange=()=>{
+requestId=null;update();
+};
+el("giftQty").oninput=()=>{
+requestId=null;update();
+};
+
+el("giftCreate").onclick=async()=>{
+if(!confirm("Сохранить заявку на выпуск?"))return;
+requestId=requestId||crypto.randomUUID();
+el("giftCreate").disabled=true;
+try{
+await api("/requests","POST",{
+request_id:requestId,
+tariff_id:el("giftTariff").value,
+qty:Number(el("giftQty").value)
+});
+requestId=null;
+el("giftStatus").textContent="Заявка сохранена. Ожидает подтверждения.";
+await history();
+}catch(e){el("giftStatus").textContent=e.message}
+finally{update()}
+};
+
+})();
+</script>
+<!-- /ESIMUR GIFTS -->
 </body>
 </html>
