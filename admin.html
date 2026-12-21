@@ -585,17 +585,13 @@ main{
 </div>
 
 <div id="tab-system" class="admin-page" hidden>
-    <h2>Инфраструктура</h2>
-
-<div class="card">
-    <p class="success">● Административный API доступен</p>
-    <p class="success">● База данных доступна</p>
-    <p class="warning">● GoGoSIM — ожидаем ответа</p>
-    <p class="warning">● Оплата не подключена</p>
-</div>
-
-<small>eSIMur Admin · v3.0</small>
-
+    <h2>Система</h2>
+    <div class="card" id="sysServices"></div>
+    <h3>Выпуск eSIM</h3>
+    <div class="card" id="sysStats"></div>
+    <p id="sysTime" role="status"></p>
+    <button id="sysRefresh" class="primary">Обновить</button>
+    <p><small>Проверка каждую минуту, пока открыт раздел. Сумма подарков рассчитана по заявкам. Фактические списания смотрите в ALO.</small></p>
 </div>
 
 </section>
@@ -1316,7 +1312,47 @@ renderAnalytics();
     }
 }
 
+let sysBusy=false;
+async function sysLoad(){
+    if(sysBusy || document.hidden || $("tab-system").hidden)return;
+    sysBusy=true;
+    $("sysRefresh").disabled=true;
+    $("sysTime").textContent="Проверяем сервисы…";
+    const services=$("sysServices"), stats=$("sysStats");
+    const line=(box,name,value,cls="")=>{
+        const row=element("p",undefined,cls);
+        row.append(element("small",name),element("br"),element("strong",value??"Нет данных"));
+        box.append(row);
+    };
+    try{
+        const s=await request("/admin/gifts/system");
+        services.replaceChildren();
+        stats.replaceChildren();
+        line(services,"Административный API","Доступен","success");
+        line(services,"Основная база",s.db?"Доступна":"Ошибка чтения",s.db?"success":"warning");
+        line(services,"ALO · "+(s.mode||"режим неизвестен"),s.alo?"Связь подтверждена":"Связь не подтверждена",s.alo?"success":"warning");
+        line(services,"Баланс ALO",s.balance);
+        line(services,"Т-Банк · "+(s.bank||"режим неизвестен"),s.credentials?"Ключи заданы. Связь с банком не проверена":"Проверьте настройки ключей");
+        line(stats,"Заказы магазина с завершённым выпуском · live",s.orders);
+        line(stats,"Мои выпущенные подарки",s.gifts);
+        line(stats,"Мои подарки в обработке",s.pending);
+        line(stats,"Стоимость выпущенных подарков по заявкам",s.cost==null?null:money(s.cost/100));
+        $("sysTime").textContent="Обновлено в "+new Date().toLocaleTimeString("ru-RU");
+    }catch(e){
+        services.replaceChildren();
+        stats.replaceChildren();
+        $("sysTime").textContent="Не удалось обновить данные. "+e.message;
+    }finally{
+        sysBusy=false;
+        $("sysRefresh").disabled=false;
+    }
+}
+$("sysRefresh").onclick=sysLoad;
+setInterval(sysLoad,60000);
+document.addEventListener("visibilitychange",sysLoad);
+
 function showTab(tab){
+    if(tab==="system")queueMicrotask(sysLoad);
     if(tab === "support") CareAdmin.load();
         closeOrderDetail();
         closeUserDetail();
