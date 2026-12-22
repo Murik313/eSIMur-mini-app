@@ -125,7 +125,7 @@ window.confirmOrder=function(t){
         .forEach(([l,v])=>{ const r=element('div',undefined,'checkout-row'); r.append(element('span',l),element('strong',v)); card.append(r); });
     const total=element('div',undefined,'checkout-total');
     total.append(element('small',T('Итого')),element('h2',money(t.price)));
-    card.append(total);
+    card.append(total,...simUnit(t));
 
     const emailBox=element('div',undefined,'note');
     const label=element('label',T('Email для чека и QR'),'co-label');
@@ -334,6 +334,104 @@ window.renderOrder=renderOrder;
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && pollFn && pollActive && currentTab==='esim' && !$('other').hidden) poll(true); });
 
 /* --- Мои eSIM --- */
+function simLabel(code){
+    const values={
+        issued:['Выпущена','Issued'], active:['Активна','Active'], expired:['Срок истёк','Expired'],
+        depleted:['Трафик закончился','Data used up'],cancelled:['Отменена','Cancelled'],
+        revoked:['Отозвана','Revoked'],suspended:['Приостановлена','Suspended'],
+        not_installed:['Не установлена','Not installed'],downloading:['Загружается','Downloading'],
+        installed:['Установлена','Installed'],enabled:['Включена','Enabled'],disabled:['Выключена','Disabled'],deleted:['Удалена','Deleted']
+    };
+    return values[code]?simText(...values[code]):'—';
+}
+function repeatPlan(card,it){
+    const b=element('button',simText('Купить снова','Buy again'),'co-secondary');
+    const note=element('small','');
+    b.onclick=async()=>{
+        b.disabled=true;
+        note.textContent=simText('Проверяем цену…','Checking price…');
+        try{
+            const res=await api('/country-prices','GET',false);
+            if(!card.isConnected||$('other').hidden)return;
+            const t=res.tariffs.find(x=>x.id===it.tariff?.id&&x.price>0);
+            if(!t){
+                note.textContent=simText('Тариф больше недоступен. Выберите другой на главной.','Plan unavailable. Choose a different plan on Home.');
+                return;
+            }
+            show('detail');
+            window.confirmOrder(t);
+        }catch(e){note.textContent=simText('Не удалось проверить цену. Попробуйте ещё раз.','Could not check price. Try again.')}
+        finally{b.disabled=false}
+    };
+    card.append(b,note);
+}
+
+function addUsage(card,id,move){
+    const t=(ru,en)=>appLanguage==='en'?en:ru;
+    const box=element('div');
+    box.style.cssText='padding:14px 0;margin:12px 0;border-block:1px solid #94a3b838;text-align:left';
+    const line=(label)=>{
+        const node=element('div'),v=element('strong','—');
+        node.style.cssText='display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:6px 0;flex-wrap:wrap';
+        node.append(element('span',label),v);box.append(node);return v;
+    };
+    const install=line(t('На устройстве','Installation'));
+    const volume=line(t('Расход','Data used'));
+    const left=line(t('Осталось','Remaining')), pct=line(t('Использовано','Used'));
+    const track=element('div'),fill=element('div');
+    track.style.cssText='height:7px;background:#94a3b838;border-radius:8px;overflow:hidden;margin:12px 0';
+    fill.style.cssText='height:100%;background:#38bdf8;border-radius:8px';
+    track.append(fill);track.hidden=true;box.append(track);
+    const expiry=line(t('Действует до','Expires'));
+    const days=line(t('Осталось времени','Time left'));
+    const warn=element('div');
+    warn.style.cssText='font-size:14px;font-weight:600;margin:8px 0';
+    box.append(warn);
+    const info=element('small',t('Загружаем данные…','Loading…'));
+    const retry=element('button',t('Обновить данные','Refresh usage'),'co-secondary');
+    retry.style.marginTop='10px';
+    box.append(info,retry);card.append(box);
+    const fmt=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(appLanguage,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}):'—';
+    async function load(){
+        if(retry.disabled||!box.isConnected)return;
+        retry.disabled=true;
+        info.textContent=t('Загружаем данные…','Loading…');
+        try{
+            const u=await simFetch(id);
+            if(!box.isConnected)return;
+            const meta=simInfo(u), ms=meta.ms;
+            const badge=card.querySelector('.co-badge');
+            badge.textContent=simLabel(meta.state||'issued');
+            badge.style.color=meta.archived?'var(--muted,#94a3b8)':'';
+            install.textContent=simLabel(u.install_status);
+            const bytes=n=>n>0&&n<10737419?'< 0.01':(n/1073741824).toLocaleString(appLanguage,{maximumFractionDigits:2});
+            volume.textContent=u.total_bytes>0&&Number.isFinite(u.used_bytes)?bytes(u.used_bytes)+t(' из ',' of ')+bytes(u.total_bytes)+t(' ГБ',' GB'):'—';
+            days.textContent=!Number.isFinite(ms)||['cancelled','revoked'].includes(meta.state)?'—':
+              ms<=0||meta.state==='expired'?t('Срок истёк','Expired'):ms<3600000?t('Меньше часа','Under an hour'):
+              ms<86400000?Math.floor(ms/3600000)+t(' ч',' h'):Math.floor(ms/86400000)+t(' дн.',' d');
+            warn.textContent=meta.alerts.map(k=>'⚠ '+t(...simAlertLabels[k])).join(' · ');
+            move(meta.archived);
+            rerenderUsageAlerts();
+            const b=u.remaining_bytes,p=u.used_percent;
+            const gb=b/1073741824;
+            left.textContent=Number.isFinite(b)?(b>0&&gb<0.01?'< 0.01':gb.toLocaleString(appLanguage,{maximumFractionDigits:2}))+t(' ГБ',' GB'):'—';
+            pct.textContent=Number.isFinite(p)?p.toLocaleString(appLanguage)+'%':'—';
+            fill.style.background=p>=90?'#f87171':p>=80?'#fbbf24':'#38bdf8';track.hidden=!Number.isFinite(p);
+            if(!track.hidden)fill.style.width=p+'%';
+            expiry.textContent=fmt(u.expires_at);
+            info.textContent=u.synced_at?t('Данные на ','As of ')+fmt(u.synced_at):t('Время синхронизации неизвестно','Sync time unavailable');
+        }catch(e){
+            info.textContent=t('Не удалось обновить данные','Could not update usage');
+        }finally{retry.disabled=false}
+    }
+    retry.onclick=load;
+    setTimeout(load,0);
+    const timer=setInterval(()=>{
+        if(!box.isConnected||$('other').hidden){clearInterval(timer);return}
+        if(!document.hidden&&!card.closest('details:not([open])'))load();
+    },65000);
+}
+
 window.renderMyEsim=async function renderMyEsim(){
     stopPolling();
     $('otherTitle').textContent=T('Мои eSIM');
@@ -351,7 +449,7 @@ window.renderMyEsim=async function renderMyEsim(){
         hero.append(element('small',T('Личный кабинет eSIMur')),element('h2',T('Ваши eSIM')),element('p',T('Управляйте интернетом в путешествиях')));
         root.append(hero);
         const stats=element('div',undefined,'stats');
-        const a=element('div',undefined,'note'); a.append(element('small',T('Активные eSIM')),element('h2',String(items.filter(i=>i.status==='issued').length)));
+        const a=element('div',undefined,'note'); a.append(element('small',simText('Выпущено eSIM','Issued eSIMs')),element('h2',String(items.filter(i=>i.status==='issued').length)));
         const b=element('div',undefined,'note'); b.append(element('small',T('Всего заказов')),element('h2',String(items.length)));
         stats.append(a,b); root.append(stats);
 
@@ -360,16 +458,28 @@ window.renderMyEsim=async function renderMyEsim(){
             empty.append(element('div','▦','co-emoji'),element('h2',T('У вас пока нет eSIM.')),element('p',T('Выберите тариф на главной: после оплаты eSIM появится здесь.')));
             root.append(empty);
         }
+        const current=element('div'), archive=element('details'), summary=element('summary');
+        summary.style.cssText='padding:16px 0;font-weight:650;cursor:pointer';
+        archive.append(summary);archive.hidden=true;
+        root.append(current,archive);
         items.forEach(it=>{
             const st=STATUS_TEXT[it.status]||['❔',it.status,''];
             const card=element('div',undefined,'note co-card');
             card.append(element('small',T('Заказ №')+' '+it.order_id+(it.created_at?' · '+fmtDate(it.created_at):'')),
                 element('h2',flagOf(it.tariff)+' '+tariffTitle(it.tariff)),
                 element('p',st[0]+' '+T(st[1]),'co-badge co-b-'+it.status));
+            if(it.status==='issued')addUsage(card,it.order_id,ended=>{
+                const target=ended?archive:current;
+                if(card.parentNode!==target)target.append(card);
+                const count=archive.childElementCount-1;
+                summary.textContent=simText('Архив eSIM','Archived eSIMs')+' · '+count;
+                archive.hidden=count===0;
+            });
             const btn=element('button',it.status==='issued'?T('Открыть QR и инструкцию'):T('Открыть заказ'),it.status==='issued'?'primary':'co-secondary');
             btn.onclick=()=>renderOrder(it.order_id);
             card.append(btn);
-            root.append(card);
+            if(it.status==='issued')repeatPlan(card,it);
+            current.append(card);
         });
         const nb=element('button',T('+ Выбрать новую eSIM'),'primary');
         nb.onclick=()=>document.querySelector('[data-tab="home"]').click();

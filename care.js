@@ -582,5 +582,5 @@ const Care = (() => {
         )));
     }
 
-    return {mount};
+    return {mount,openTicket:detail};
 })();
