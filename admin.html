@@ -1593,7 +1593,7 @@ let requestId=null;
 if(!tg?.initData)return;
 
 const open=document.createElement("button");
-open.textContent="🎁 Подарочные eSIM";
+open.id="giftLaunch";open.textContent="🎁 Подарочные eSIM";
 open.className="primary";
 open.style.width="100%";
 open.style.margin="12px 0";
@@ -1679,6 +1679,11 @@ async function showProfile(g,card){
         return;
     }
 
+    if(g.status==="processing"){
+        const deliveries=await Club.giftData();
+        g.status="issued";
+        Club.giftTools(card,g,deliveries);
+    }
     card.querySelector(".liveProfile")?.remove();
 
     const box=document.createElement("div");
@@ -1744,7 +1749,7 @@ async function showProfile(g,card){
 }
 
 async function history(){
-    const result=await api("/history");
+    const result=await api("/history");const deliveries=await Club.giftData().catch(()=>[]);
     const root=el("giftHistory");
     root.replaceChildren();
 
@@ -1822,7 +1827,7 @@ async function history(){
             ));
         }
 
-        root.appendChild(card);
+        Club.giftTools(card,g,deliveries);root.appendChild(card);
     }
 
     if(!result.data.length){
@@ -1859,16 +1864,20 @@ requestId=null;update();
 };
 
 el("giftCreate").onclick=async()=>{
+if(el("recipient").value.trim()&&!/^[1-9][0-9]{0,15}$/.test(el("recipient").value.trim())){el("giftStatus").textContent="Проверьте Telegram ID";return}
 if(!confirm("Сохранить заявку на выпуск?"))return;
 requestId=requestId||crypto.randomUUID();
 el("giftCreate").disabled=true;
 try{
-await api("/requests","POST",{
+const created=await api("/requests","POST",{
 request_id:requestId,
 tariff_id:el("giftTariff").value,
 qty:Number(el("giftQty").value)
 });
 requestId=null;
+await Club.draft(created.id);
+try{sessionStorage.setItem("gift-pref-"+created.id,JSON.stringify({target:el("recipient").value,text:el("greeting").value}))}catch(e){}
+el("recipient").value="";el("greeting").value="";
 el("giftStatus").textContent="Заявка сохранена. Ожидает подтверждения.";
 await history();
 }catch(e){el("giftStatus").textContent=e.message}
@@ -1878,5 +1887,5 @@ finally{update()}
 })();
 </script>
 <!-- /ESIMUR GIFTS -->
-</body>
+<script src="./club-admin.js?v=4"></script></body>
 </html>

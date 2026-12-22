@@ -1529,7 +1529,7 @@ html[data-theme="light"] .co-b-issue_failed,html[data-theme="light"] .co-b-cance
 <script src="./care-assistant.js"></script>
 <script src="./care-engine.js"></script>
 <script src="./care.js?v=bell2"></script>
-</head>
+<style>.notification-filters{flex-wrap:wrap}.tariff-card label{display:block;margin:10px 0}.compareCheck{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#38bdf8}</style></head>
 <body>
 <main>
 
@@ -2322,6 +2322,7 @@ function createTariffFilters(plans,onChange){
         );
 
         filtered.sort((a,b)=>
+            sort.startsWith('gb')?((smartDataGB(a.data)-smartDataGB(b.data))*(sort==='gb-up'?1:-1)||a.price-b.price):
             sort==='price-desc'
             ?b.price-a.price
             :a.price-b.price
@@ -2384,6 +2385,8 @@ function createTariffFilters(plans,onChange){
         select.add(new Option(tr('Сначала дешевле'),'price-asc'));
         select.add(new Option(tr('Сначала дороже'),'price-desc'));
 
+        select.add(new Option(simText('Сначала меньше ГБ','Less data first'),'gb-up'));
+        select.add(new Option(simText('Сначала больше ГБ','More data first'),'gb-down'));
         select.value=sort;
 
         select.onchange=()=>{
@@ -2500,6 +2503,7 @@ credit.append(
     const count=element('p','','filter-count');
     const list=element('div');
 
+    const compareBox=Club.compare(c);
     function renderPlans(filtered){
 
         list.replaceChildren();
@@ -2541,6 +2545,7 @@ credit.append(
 button.disabled=false;
 button.textContent=tr('Выбрать тариф');
 
+compareBox.add(card,t);
 button.onclick=()=>confirmOrder(t);
 
 
@@ -2557,7 +2562,7 @@ button.onclick=()=>confirmOrder(t);
     }
 
     root.append(
-        createTariffFilters(plans,renderPlans),
+        createTariffFilters(plans,renderPlans),compareBox.panel,
         count,
         list
     );
@@ -2721,6 +2726,7 @@ async function renderProfile(){
     });
 
 
+Club.profile(root);
 const settingsButton=element(
     'button',
     '⚙ '+tr('Настройки приложения')+' →',
@@ -3086,7 +3092,7 @@ async function refreshBell(){
     const changed=bellError||!bellLoaded;
     try{
         const data=await api('/my-notifications');
-        baseBell=bellItems(data.items);
+        baseBell=[...(data.extras||[]).map(x=>({...x,category:x.kind==='offers'?'offers':'system',icon:x.kind==='gift'?'🎁':x.kind==='offers'?'🏷':'ℹ️',title:x.title||simText('Вам подарили eSIM','You received a gift'),text:x.body})),...bellItems(data.items)];
         appNotifications=[...simAlerts(baseBell),...baseBell];
         const generation=++bellGeneration;
         const plans=baseBell.filter(n=>n.kind==='issued'&&!['expired','cancelled','revoked'].includes(simCache.get(String(n.order))?.data.profile_status));
@@ -3164,7 +3170,7 @@ function renderNotifications(){
         ['all','Все'],
         ['orders','Заказы'],
         
-        ['system',bellText('Система','System')],['support',bellText('Поддержка','Support')]
+        ['offers',tr('Акции')],['system',bellText('Система','System')],['support',bellText('Поддержка','Support')]
     ].forEach(([key,label])=>{
         const button=element(
             'button',tr(label),
@@ -3240,6 +3246,8 @@ function renderNotifications(){
             readNotifications.add(n.id);
             saveNotificationState();
             if(n.order){window.renderOrder(n.order);return}
+            if(n.kind==='gift'){Club.gifts().catch(e=>alert(e.message));return}
+            if(!n.ticket){renderNotifications();return}
             document.querySelector('nav [data-tab="help"]').click();
             if(n.ticket && Care.openTicket)Care.openTicket(n.ticket);
         };
@@ -3587,7 +3595,7 @@ document.addEventListener(
     'DOMContentLoaded',initSmartFinder
 );
 
-function renderCompatibility(){
+function renderCompatibility(returnTo){
     $('otherTitle').textContent=
         tr('Проверка совместимости');
 
@@ -3598,7 +3606,8 @@ function renderCompatibility(){
         'button',tr('← Центр помощи'),'guide-back'
     );
 
-    back.onclick=()=>renderSupport();
+    if(typeof returnTo==='function')back.textContent=simText('← К оплате','← Checkout');
+    back.onclick=typeof returnTo==='function'?returnTo:()=>renderSupport();
 
     const models={
         Apple:[
@@ -3935,6 +3944,8 @@ render();
 loadCatalog();
 loadProfile();
 </script>
-<script src="./checkout.js?v=plans3"></script>
+<script src="./club.js?v=4"></script>
+<script src="./checkout.js?v=4"></script>
+<script>Club.locate(document.getElementById("search"))</script>
 </body>
 </html>

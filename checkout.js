@@ -51,7 +51,7 @@ Object.assign(translations, {
 
 /* --- утилиты --- */
 const T = s => tr(s);
-function money2(kop){ return money(Math.round(Number(kop)/100)); }
+function money2(kop){ return money(Number(kop)/100); }
 function fmtDate(s){ try{ return new Date(s).toLocaleString(appLanguage==='en'?'en-GB':'ru-RU',{dateStyle:'medium',timeStyle:'short'}); }catch(e){ return ''; } }
 /* Проверка как на backend: латиница до @, без пустых меток и точек подряд. '' = верно. */
 function emailError(v){
@@ -141,6 +141,7 @@ window.confirmOrder=function(t){
     const msg=element('p','','co-msg');
     back.onclick=()=>{ if(creating) return; if(country) openCountry(country); };
 
+    const promo=Club.promo(t,emailBox,total,pay);
     let order=null, orderEmail=''; // созданный заказ на этом экране: повторное нажатие не создаёт второй
     // вернулись на тот же тариф после «Цена изменилась»: заказ уже есть, второй Init не нужен
     if(priceCache && priceCache.tid===t.id && Date.now()-priceCache.ts<20*60e3
@@ -157,20 +158,24 @@ window.confirmOrder=function(t){
     }
     pay.onclick=async()=>{
         if(creating) return;
+        let offer;
+        try{offer=promo.get()}catch(e){msg.textContent=e.message;return}
+        if(offer.promo && order && order.promo!==offer.promo)order=null;
         const email=input.value.trim();
         msg.className='co-msg'; msg.textContent='';
         const eerr=emailError(email);
         if(eerr){ msg.className='error'; msg.textContent=email?eerr:T('Введите корректный email'); input.focus(); return; }
         if(order && orderEmail!==email){ order=null; priceCache=null; } // другой email: нужен новый заказ
         if(order){ goPay(); return; }
-        creating=true; pay.disabled=true; back.disabled=true; input.disabled=true; pay.textContent=T('Создаём заказ…');
+        promo.lock(true);creating=true; pay.disabled=true; back.disabled=true; input.disabled=true; pay.textContent=T('Создаём заказ…');
         try{
             if(!t.id) throw Object.assign(new Error('no id'),{status:404});
-            order=await api('/checkout','POST',true,{tariff_id:t.id,channel:'miniapp',email:email});
+            order=await api('/checkout','POST',true,{tariff_id:t.id,channel:'miniapp',email:email,...offer});
+            order.promo=offer.promo;
             orderEmail=email;
             try{ localStorage.setItem(EMAIL_KEY,email); }catch(e){}
             if(!order.payment_url||!order.order_id) throw new Error(T('Ошибка сервера: ')+'payment_url');
-            if(Math.round(Number(t.price)*100)!==Number(order.amount)){
+            if((offer.expected??Math.round(Number(t.price)*100))!==Number(order.amount)){
                 msg.className='error'; msg.textContent=T('Цена изменилась: ')+money2(order.amount);
                 pay.textContent=T('Перейти к оплате')+' '+money2(order.amount);
                 pay.disabled=false; back.disabled=false;
@@ -185,7 +190,7 @@ window.confirmOrder=function(t){
             msg.className='error'; msg.textContent=errText(e);
             pay.textContent=T('Повторить'); input.disabled=false;
             pay.disabled=false; back.disabled=false;
-        }finally{ creating=false; if(order){ pay.disabled=false; back.disabled=false; } }
+        }finally{ creating=false; promo.lock(!!order); if(order){ pay.disabled=false; back.disabled=false; } }
     };
     $('plans').append(card,emailBox,pay,info,back,msg);
 };
@@ -390,7 +395,7 @@ function addUsage(card,id,move){
     const info=element('small',t('Загружаем данные…','Loading…'));
     const retry=element('button',t('Обновить данные','Refresh usage'),'co-secondary');
     retry.style.marginTop='10px';
-    box.append(info,retry);card.append(box);
+    const topup=element("div");box.append(info,retry,topup);card.append(box);
     const fmt=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString(appLanguage,{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZoneName:'short'}):'—';
     async function load(){
         if(retry.disabled||!box.isConnected)return;
@@ -410,6 +415,7 @@ function addUsage(card,id,move){
               ms<=0||meta.state==='expired'?t('Срок истёк','Expired'):ms<3600000?t('Меньше часа','Under an hour'):
               ms<86400000?Math.floor(ms/3600000)+t(' ч',' h'):Math.floor(ms/86400000)+t(' дн.',' d');
             warn.textContent=meta.alerts.map(k=>'⚠ '+t(...simAlertLabels[k])).join(' · ');
+            topup.replaceChildren();Club.topup(topup,u);
             move(meta.archived);
             rerenderUsageAlerts();
             const b=u.remaining_bytes,p=u.used_percent;
@@ -484,6 +490,7 @@ window.renderMyEsim=async function renderMyEsim(){
         const nb=element('button',T('+ Выбрать новую eSIM'),'primary');
         nb.onclick=()=>document.querySelector('[data-tab="home"]').click();
         root.append(nb);
+        const gifts=element("div");root.append(gifts);Club.giftList(gifts).catch(()=>{});
     }catch(e){
         if(currentTab==='esim' && myToken===pollToken){
             root.replaceChildren(element('p',T('Не удалось загрузить список. ')+errText(e),'error'));
@@ -502,6 +509,7 @@ function startParam(){
     return p||'';
 }
 function handleStart(){
+    if(Club.start(startParam()))return;
     const m=/^order_([A-Za-z0-9-]{1,64}?)(_fail)?$/.exec(startParam());
     if(m){ renderOrder(m[1],{failed:!!m[2]}); return; }
     // зависшая оплата (пользователь закрыл приложение, не дойдя до возврата)
