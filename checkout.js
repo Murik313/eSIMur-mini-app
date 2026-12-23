@@ -123,6 +123,7 @@ window.confirmOrder=function(t){
         element('h2',(country?country.flag:'🌍')+' '+(country?.name||t.country||'')));
     [[T('🌐 Интернет'),localizedData(t.data)],[T('📅 Срок действия'),t.days+T(' дн.')],[T('📱 Тип SIM'),'eSIM']]
         .forEach(([l,v])=>{ const r=element('div',undefined,'checkout-row'); r.append(element('span',l),element('strong',v)); card.append(r); });
+    card.append(carrierDetails(t));
     const total=element('div',undefined,'checkout-total');
     total.append(element('small',T('Итого')),element('h2',money(t.price)));
     card.append(total,...simUnit(t));
@@ -358,7 +359,7 @@ function repeatPlan(card,it){
         try{
             const res=await api('/country-prices','GET',false);
             if(!card.isConnected||$('other').hidden)return;
-            const t=res.tariffs.find(x=>x.id===it.tariff?.id&&x.price>0);
+            const t=res.tariffs.find(x=>x.id===it.tariff?.id&&x.price>0&&soldPlan(x));
             if(!t){
                 note.textContent=simText('Тариф больше недоступен. Выберите другой на главной.','Plan unavailable. Choose a different plan on Home.');
                 return;

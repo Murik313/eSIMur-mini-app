@@ -1529,7 +1529,16 @@ html[data-theme="light"] .co-b-issue_failed,html[data-theme="light"] .co-b-cance
 <script src="./care-assistant.js"></script>
 <script src="./care-engine.js"></script>
 <script src="./care.js?v=bell2"></script>
-<style>.notification-filters{flex-wrap:wrap}.tariff-card label{display:block;margin:10px 0}.compareCheck{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#38bdf8}</style></head>
+<style>.notification-filters{flex-wrap:wrap}.tariff-card label{display:block;margin:10px 0}.compareCheck{width:18px;height:18px;vertical-align:middle;margin-right:8px;accent-color:#38bdf8}</style><style>
+.live-plan{display:grid;width:100%;margin:12px 0;gap:7px;text-align:left;border-radius:20px;padding:17px;background:linear-gradient(120deg,#10283e,#0c192d);color:#eaf6ff;border:1px solid #285573;font-size:14px}
+.live-plan small{color:#61e5b3}.live-plan strong{font-size:21px}.live-plan b{color:#44c7ff;margin-top:5px}
+.live-plan progress{width:100%;height:8px;accent-color:#38bdf8}
+.network-info{margin:14px 0 0;display:grid;gap:8px;font-size:13px;border-top:1px solid #8494ab42;padding-top:12px}
+.network-info div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.network-info strong{text-align:right;overflow-wrap:anywhere;max-width:62%}
+.network-info button{font-size:13px;padding:10px 0;background:none;color:#38bdf8;border:none;text-align:left}
+html[data-theme="light"] .network-info button{color:#03628d}
+</style></head>
 <body>
 <main>
 
@@ -1582,12 +1591,13 @@ html[data-theme="light"] .co-b-issue_failed,html[data-theme="light"] .co-b-cance
 <small id="hello">Добро пожаловать!</small>
 <h2>Весь мир на связи 🌍</h2>
 <p>Мобильный интернет для путешествий</p>
-<small>Оплата картой через Т-Банк</small>
+<small>Выберите страну и тариф для поездки</small>
 <img src="./images/home-banner.png"
      class="help-illustration home-illustration"
      alt="Весь мир на связи">
 </div>
 
+<div id="activeCards" hidden></div>
 <p id="connection">Подключение к серверу…</p>
 <input id="search" type="search" placeholder="Найти страну…" aria-label="Поиск страны">
 <select id="region" aria-label="Регион"></select>
@@ -1661,7 +1671,7 @@ const translations = {
     'Добро пожаловать!': 'Welcome!',
     'Весь мир на связи 🌍': 'Stay connected worldwide 🌍',
     'Мобильный интернет для путешествий': 'Mobile internet for travel',
-    'Оплата картой через Т-Банк': 'Card payment via T-Bank',
+    'Выберите страну и тариф для поездки': 'Choose a destination and a plan for your trip',
     'Выберите тариф и оплатите картой': 'Choose a plan and pay by card',
     'Популярные направления': 'Popular destinations',
     'Найти страну…': 'Find a country…',
@@ -1723,7 +1733,7 @@ Object.assign(translations, {
     "Направления: ": "Destinations: ",
     "Ничего не найдено": "No results found",
     "от ": "from ",
-    "Уточняется": "Coming soon",
+
     "Привет, ": "Hello, ",
     "Сбросить": "Reset",
     "Фильтры тарифов": "Plan filters",
@@ -1862,7 +1872,7 @@ Object.assign(translations, {"Список": "List", "Плитка": "Grid", "В
 
 Object.assign(translations, {"Настройки приложения": "App settings", "Язык приложения": "App language", "Цветовая тема": "Appearance", "Светлая": "Light", "Тёмная": "Dark", "Очистить избранное": "Clear favorites", "Удалить все избранные страны?": "Remove all favorite countries?", "← Назад в профиль": "← Back to profile", "Избранное очищено": "Favorites cleared"});
 
-Object.assign(translations, {"Проверка совместимости": "Compatibility check", "Проверить совместимость": "Check compatibility", "Производитель": "Manufacturer", "Модель устройства": "Device model", "Выберите модель": "Select model", "Другая модель": "Other model", "Другой производитель": "Other manufacturer", "Проверить устройство": "Check device", "Модель обычно поддерживает eSIM": "This model generally supports eSIM", "Требуется ручная проверка": "Manual verification required", "Совместимость зависит от региона выпуска и версии устройства.": "Compatibility depends on the device region and version.", "Проверьте наличие пункта «Добавить eSIM» в настройках смартфона.": "Check for the Add eSIM option in your device settings.", "Убедитесь, что устройство не заблокировано оператором.": "Make sure your device is carrier-unlocked.", "Открыть инструкцию": "Open installation guide", "Автоматическая проверка устройства недоступна.": "Automatic device detection is unavailable."});
+Object.assign(translations, {"Проверка совместимости": "Compatibility check", "Проверить совместимость": "Check compatibility", "Производитель": "Manufacturer", "Модель устройства": "Device model", "Выберите модель": "Select model", "Другая модель": "Other model", "Другой производитель": "Other manufacturer", "Проверить устройство": "Check device", "Модель обычно поддерживает eSIM": "This model generally supports eSIM", "Требуется ручная проверка": "Manual verification required", "Совместимость зависит от региона выпуска и версии устройства.": "Compatibility depends on the device region and version.", "Проверьте наличие пункта «Добавить eSIM» в настройках смартфона.": "Check for the Add eSIM option in your device settings.", "Убедитесь, что устройство не заблокировано оператором.": "Make sure your device is carrier-unlocked.", "Открыть инструкцию": "Open installation guide", "Проверка модели": "Model check"});
 
 Object.assign(translations, {"Уведомления": "Notifications", "Все": "All", "Заказы": "Orders", "Акции": "Offers", "Система": "System", "Отметить всё прочитанным": "Mark all as read", "Нет уведомлений": "No notifications", "← На главную": "← Back to home", "Непрочитанные уведомления": "Unread notifications"});
 
@@ -1880,12 +1890,12 @@ let catalogReady = false;
 let currentTab = 'home';
 
 const groups = {
-'Европа':'EU AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI FR GB GR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA XK RU',
+'Европа':'EU AL AD AT BE BA BG BY CH CY CZ DE DK EE ES FI FR GB GR HU IE IS IT LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS SE SI SK SM UA VA XK RU AX GI JE GG HR IM FO',
 'Азия':'AF AM AZ BD BT BN CN GE HK ID IN JP KG KH KR KZ LA LK MM MN MO MV MY NP PK PH SG TH TJ TL TM TW UZ VN',
 'Ближний Восток':'AE BH IL IQ IR JO KW LB OM PS QA SA SY TR YE',
-'Африка':'DZ AO BJ BW BF BI CV CM CF TD KM CG CD DJ EG GQ ER SZ ET GA GM GH GN GW CI KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW',
-'Северная Америка':'AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US PR',
-'Южная Америка':'AR BO BR CL CO EC GY PY PE SR UY VE',
+'Африка':'DZ AO BJ BW BF BI CV CM CF TD KM CG CD DJ EG GQ ER SZ ET GA GM GH GN GW CI KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW YT RE',
+'Северная Америка':'AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US PR KY GL AW AI BQ MQ MF TC BL MS GP VG BM CW',
+'Южная Америка':'AR BO BR CL CO EC GY PY PE SR UY VE GF',
 'Океания':'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU NC PF GU'
 };
 
@@ -1912,7 +1922,8 @@ function matchesCountry(c,q){
 }
 
 
-const countries = Object.entries(groups)
+const countries = [];
+const directory = Object.entries(groups)
 .flatMap(([region,codes]) =>
 codes.split(' ').map(code => ({
 code,
@@ -2073,7 +2084,7 @@ function toggleFavorite(code){
         );
     }catch(e){}
 
-    render();
+    trackPrices();render();
 }
 
 function favoriteCard(c,pop=false){
@@ -2121,7 +2132,7 @@ function renderFavorites(q,r){
 
     list.append(...items.map(c=>favoriteCard(c)));
 
-    section.append(title,list);
+    section.append(title,element('p',simText('Если тариф станет дешевле, вы увидите уведомление здесь, в приложении на этом устройстве.','Price drops appear in the app on this device.'),'tariff-note'),list);
 }
 
 function countryButton(c,pop=false){
@@ -2130,14 +2141,7 @@ const plans=countryTariffs(c.code);
 
 const flag=element('span',c.flag,'flag');
 const name=element('span',c.name);
-const price=element('span',
-Number(aloCountryPrices[c.code])>0
-?tr('от ')+money(aloCountryPrices[c.code])
-:plans.length
-?tr('от ')+money(Math.min(...plans.map(t=>t.price)))
-:catalogReady?tr('Уточняется'):'—',
-'price');
-
+const price=element('span',tr('от ')+money(Math.min(...plans.map(t=>t.price))),'price');
 
 if(pop){
     const images = {
@@ -2240,7 +2244,7 @@ $('list').replaceChildren(
 );
 
 if(!filtered.length){
-$('list').textContent=tr('Ничего не найдено');
+$('list').textContent=!catalogReady?simText('Загружаем тарифы…','Loading plans…'):!countries.length?simText('Сейчас нет доступных тарифов','No plans available right now'):tr('Ничего не найдено');
 }
 
 $('popularList').replaceChildren(
@@ -2249,29 +2253,35 @@ $('popularList').replaceChildren(
 .filter(Boolean)
 .map(c=>favoriteCard(c,true))
 );
+if(!$('popularList').childElementCount)$('popular').hidden=true;
+if($('smartFinderButton'))$('smartFinderButton').disabled=!countries.length;
 }
 
-let aloCountryPrices = {};
+
 
 async function loadCatalog(){
 try{
-const result=await api('/catalog','GET',false);
-
-if(!Array.isArray(result.tariffs)){
-throw new Error(tr('Некорректный каталог'));
+const {tariffs:offers}=await api('/country-prices','GET',false);
+if(!Array.isArray(offers))throw new Error('Invalid catalog');
+tariffs=offers.filter(t=>t && soldPlan(t) && /^[A-Z]{2}$/.test(t.country_code) &&
+    String(t.id??'').trim() && Number.isFinite(Number(t.price)) && Number(t.price)>0 &&
+    Number(t.days)>0 && typeof t.data==='string' && t.data.trim() &&
+    [t.available,t.active].every(v=>v===undefined||v===true||v===1||v==='1'||v==='true'))
+    .map(t=>({...t,price:Number(t.price)}));
+const available=new Set(tariffs.map(t=>t.country_code));
+const items=directory.filter(c=>available.has(c.code));
+for(const code of available){
+    if(!items.some(c=>c.code===code))items.push({code,name:names.of(code),region:simText('Другие','Other'),
+        flag:String.fromCodePoint(...[...code].map(x=>127397+x.charCodeAt(0)))});
 }
-
-tariffs=result.tariffs;
-const priceResult=await api('/country-prices','GET',false);
-aloCountryPrices=priceResult.prices||{};
-if(Array.isArray(priceResult.tariffs)){
-    tariffs=priceResult.tariffs.map(t=>({
-        ...t,
-        preview:true
-    }));
+countries.splice(0,countries.length,...items.sort((a,b)=>a.name.localeCompare(b.name,appLanguage)));
+const selected=$('region').value;
+$('region').replaceChildren(new Option(tr('Все регионы'),''));
+for(const r of new Set([...Object.keys(groups),...items.map(c=>c.region)])){
+    if(items.some(c=>c.region===r))$('region').add(new Option(tr(r),r));
 }
-
-catalogReady=true;
+if(items.some(c=>c.region===selected))$('region').value=selected;
+catalogReady=true;homeTime=Date.now();trackPrices();
 $('connection').textContent=tr('● Сервер подключён');
 $('connection').style.color='#4ade80';
 render();
@@ -2279,6 +2289,12 @@ render();
 }catch(e){
 $('connection').textContent=tr('Не удалось загрузить тарифы');
 $('connection').className='error';
+catalogReady=false;countries.length=0;tariffs=[];render();
+{
+    const retry=element('button',simText('Повторить загрузку','Try again'),'primary');
+    retry.onclick=()=>{retry.disabled=true;loadCatalog()};
+    $('list').replaceChildren(retry);
+}
 }
 }
 
@@ -2522,7 +2538,7 @@ credit.append(
 
         filtered.forEach(t=>{
 
-            const card=element('div',undefined,'tariff-card');
+            const card=element('div',undefined,'tariff-card');card.dataset.plan=t.id;
 
             const data=t.data.toLowerCase()==='unlimited'
                 ?tr('Безлимитный интернет')
@@ -2534,7 +2550,7 @@ credit.append(
                 ...(t.variant?[element('small',t.variant,'tariff-variant')]:[]),
                 element('p',tr('📅 Срок действия: ')+t.days+tr(' дн.')),
                 element('p',tr('📱 Цифровая eSIM')),
-                element('div',money(t.price),'tariff-price'),...simUnit(t)
+                element('div',money(t.price),'tariff-price'),...simUnit(t),carrierDetails(t)
             );
 
             const button=element(
@@ -2552,7 +2568,7 @@ button.onclick=()=>confirmOrder(t);
             card.append(
                 button,
                 element('small',
-                    tr('Оплата картой через Т-Банк'),
+                    simText('Установка по QR-коду','Install with a QR code'),
                     'tariff-note'
                 )
             );
@@ -2644,7 +2660,7 @@ function renderSettings(){
             tr('Удалить все избранные страны?')
         ))return;
 
-        favorites.clear();
+        favorites.clear();trackPrices();
 
         try{
             localStorage.removeItem('esimur-favorites');
@@ -3054,7 +3070,8 @@ function simUnit(t){
 
 let bellGeneration=0,baseBell=[];
 function rerenderUsageAlerts(){
-    const next=[...simAlerts(baseBell),...baseBell];
+    renderActive();
+    const next=[...watchAlerts(),...simAlerts(baseBell),...baseBell];
     if(JSON.stringify(next)===JSON.stringify(appNotifications))return;
     appNotifications=next;
     updateNotificationBadge();
@@ -3065,6 +3082,127 @@ function rerenderUsageAlerts(){
 }
 let appNotifications=[], bellBusy=false, bellError=false, bellLoaded=false;
 const bellKey='esimur-inbox-v2:'+String(tg?.initDataUnsafe?.user?.id||'local');
+const withdrawnOffers=new Set(["bz-1-7", "bz-2-15", "bz-3-30", "bz-3-15", "bz-5-30", "bz-10-30", "bz-20-30", "im-1-7", "im-2-15", "im-3-15", "im-3-30", "im-5-30", "im-10-30", "im-20-30", "je-1-7", "je-2-15", "je-3-30", "je-3-15", "je-5-30", "je-10-30", "je-20-30"]);
+function soldPlan(t){return !withdrawnOffers.has(t.id)||!!t.network?.speed}
+const carrierTable={"ad-1-7":["5G",["Mobiland"]],"ad-2-15":["5G",["Mobiland"]],"ad-3-15":["5G",["Mobiland"]],"ad-3-30":["5G",["Mobiland"]],"ad-5-30":["5G",["Mobiland"]],"ad-10-30":["5G",["Mobiland"]],"ad-20-30":["5G",["Mobiland"]],"ae-1-7":["5G",["Du"]],"ae-2-15":["5G",["Du"]],"ae-3-15":["5G",["Du"]],"ae-3-30":["5G",["Du"]],"ae-5-30":["5G",["Du"]],"ae-10-60":["5G",["Du"]],"ae-10-30":["5G",["Du"]],"ae-20-30":["5G",["Du"]],"ae-50-180":["5G",["Du"]],"af-1-7":["4G",["Roshan"]],"af-2-15":["4G",["Roshan"]],"af-3-15":["4G",["Roshan"]],"af-3-30":["4G",["Roshan"]],"af-5-30":["4G",["Roshan"]],"af-10-30":["4G",["Roshan"]],"af-20-30":["4G",["Roshan"]],"ag-1-7":["4G",["FLOW"]],"ag-2-15":["4G",["FLOW"]],"ag-3-15":["4G",["FLOW"]],"ag-3-30":["4G",["FLOW"]],"ag-5-30":["4G",["FLOW"]],"ag-10-30":["4G",["FLOW"]],"ag-20-30":["4G",["FLOW"]],"ai-1-7":["4G",["FLOW"]],"ai-2-15":["4G",["FLOW"]],"ai-3-30":["4G",["FLOW"]],"ai-3-15":["4G",["FLOW"]],"ai-5-30":["4G",["FLOW"]],"ai-10-30":["4G",["FLOW"]],"ai-20-30":["4G",["FLOW"]],"al-1-7":["5G",["One Albania"]],"al-2-15":["5G",["One Albania"]],"al-3-15":["5G",["One Albania"]],"al-3-30":["5G",["One Albania"]],"al-5-30":["5G",["One Albania"]],"al-10-30":["5G",["One Albania"]],"al-20-30":["5G",["One Albania"]],"al-50-30":["5G",["One Albania"]],"am-1-7":["5G",["Vivacell","Ucom"]],"am-2-15":["5G",["Vivacell","Ucom"]],"am-3-30":["5G",["Vivacell","Ucom"]],"am-3-15":["5G",["Vivacell","Ucom"]],"ao-1-7":["4G",["UNITEL"]],"ao-2-15":["4G",["UNITEL"]],"ao-3-30":["4G",["UNITEL"]],"ao-3-15":["4G",["UNITEL"]],"ao-5-30":["4G",["UNITEL"]],"ao-10-30":["4G",["UNITEL"]],"ar-1-7":["4G",["Claro","Movistar"]],"ar-2-15":["4G",["Claro","Movistar"]],"ar-3-30":["4G",["Claro","Movistar"]],"ar-3-15":["4G",["Claro","Movistar"]],"ar-5-30":["4G",["Claro","Movistar"]],"ar-10-30":["4G",["Claro","Movistar"]],"ar-20-30":["4G",["Claro","Movistar"]],"at-1-7":["5G",["3","A1.net"]],"at-2-15":["5G",["3","A1.net"]],"at-3-15":["5G",["3","A1.net"]],"at-3-30":["5G",["3","A1.net"]],"at-5-30":["5G",["3","A1.net"]],"at-10-30":["5G",["3","A1.net"]],"at-20-30":["5G",["3","A1.net"]],"at-50-180":["5G",["3","A1.net"]],"au-1-7-nonhkip":["5G",["Optus"]],"au-1-7":["5G",["Optus"]],"au-1-7-auip":["5G",["Telstra","Optus"]],"au-2-15":["5G",["Optus"]],"au-3-15-auip":["5G",["Telstra","Optus"]],"au-3-30":["5G",["Optus"]],"au-3-30-auip":["5G",["Telstra","Optus"]],"au-3-15":["5G",["Optus"]],"au-3-15-nonhkip":["5G",["Optus"]],"au-3-30-nonhkip":["5G",["Optus"]],"au-5-30-nonhkip":["5G",["Optus"]],"au-5-30-auip":["5G",["Telstra","Optus"]],"au-5-30":["5G",["Optus"]],"au-10-30-nonhkip":["5G",["Optus"]],"au-10-30-auip":["5G",["Telstra","Optus"]],"au-10-30":["5G",["Optus"]],"au-20-30":["5G",["Optus"]],"au-20-30-nonhkip":["5G",["Optus"]],"au-20-30-auip":["5G",["Telstra","Optus"]],"au-50-30":["5G",["Optus"]],"au-50-180":["5G",["Optus"]],"aw-1-7":["4G",["SETAR"]],"aw-2-15":["4G",["SETAR"]],"aw-3-30":["4G",["SETAR"]],"aw-3-15":["4G",["SETAR"]],"aw-5-30":["4G",["SETAR"]],"aw-10-30":["4G",["SETAR"]],"aw-20-30":["4G",["SETAR"]],"ax-1-7":["5G",["Ålcom"]],"ax-2-15":["5G",["Ålcom"]],"ax-3-30":["5G",["Ålcom"]],"ax-3-15":["5G",["Ålcom"]],"ax-5-30":["5G",["Ålcom"]],"ax-10-30":["5G",["Ålcom"]],"ax-20-30":["5G",["Ålcom"]],"az-1-7":["4G/5G",["Bakcell","Azercell"]],"az-2-15":["4G/5G",["Bakcell","Azercell"]],"az-3-30":["4G/5G",["Bakcell","Azercell"]],"az-3-15":["4G/5G",["Bakcell","Azercell"]],"az-5-30":["4G/5G",["Bakcell","Azercell"]],"az-10-30":["4G/5G",["Bakcell","Azercell"]],"az-20-30":["4G/5G",["Bakcell","Azercell"]],"ba-1-7":["4G",["HT-ERONET"]],"ba-2-15":["4G",["HT-ERONET"]],"ba-3-30":["4G",["HT-ERONET"]],"ba-3-15":["4G",["HT-ERONET"]],"ba-5-30":["4G",["HT-ERONET"]],"ba-10-30":["4G",["HT-ERONET"]],"ba-20-30":["4G",["HT-ERONET"]],"ba-50-30":["4G",["HT-ERONET"]],"bb-1-7":["4G",["FLOW"]],"bb-2-15":["4G",["FLOW"]],"bb-3-15":["4G",["FLOW"]],"bb-3-30":["4G",["FLOW"]],"bb-5-30":["4G",["FLOW"]],"bb-10-30":["4G",["FLOW"]],"bb-20-30":["4G",["FLOW"]],"bd-1-7":["4G",["Banglalink"]],"bd-2-15":["4G",["Banglalink"]],"bd-3-15":["4G",["Banglalink"]],"bd-3-30":["4G",["Banglalink"]],"bd-5-30":["4G",["Banglalink"]],"bd-10-30":["4G",["Banglalink"]],"bd-20-30":["4G",["Banglalink"]],"be-1-7":["4G/5G",["Proximus","Orange","Base"]],"be-2-15":["4G/5G",["Proximus","Orange","Base"]],"be-3-15":["4G/5G",["Proximus","Orange","Base"]],"be-3-30":["4G/5G",["Proximus","Orange","Base"]],"be-5-30":["4G/5G",["Proximus","Orange","Base"]],"be-10-30":["4G/5G",["Proximus","Orange","Base"]],"be-20-30":["4G/5G",["Proximus","Orange","Base"]],"be-50-180":["4G/5G",["Proximus","Orange","Base"]],"bf-1-7":["4G",["Orange"]],"bf-2-15":["4G",["Orange"]],"bf-3-15":["4G",["Orange"]],"bf-3-30":["4G",["Orange"]],"bf-5-30":["4G",["Orange"]],"bf-10-30":["4G",["Orange"]],"bf-20-30":["4G",["Orange"]],"bg-1-7":["4G",["Vivacom","Telenor"]],"bg-2-15":["4G",["Vivacom","Telenor"]],"bg-3-15":["4G",["Vivacom","Telenor"]],"bg-3-30":["4G",["Vivacom","Telenor"]],"bg-5-30":["4G",["Vivacom","Telenor"]],"bg-10-30":["4G",["Vivacom","Telenor"]],"bg-20-30":["4G",["Vivacom","Telenor"]],"bg-50-180":["4G",["Vivacom","Telenor"]],"bg-50-30":["4G",["Vivacom","Telenor"]],"bh-1-7":["5G",["STC"]],"bh-2-15":["5G",["STC"]],"bh-3-30":["5G",["STC"]],"bh-3-15":["5G",["STC"]],"bh-5-30":["5G",["STC"]],"bh-10-30":["5G",["STC"]],"bh-20-30":["5G",["STC"]],"bj-1-7":["4G",["Celtiis"]],"bj-2-15":["4G",["Celtiis"]],"bj-3-30":["4G",["Celtiis"]],"bj-3-15":["4G",["Celtiis"]],"bj-5-30":["4G",["Celtiis"]],"bj-10-30":["4G",["Celtiis"]],"bj-20-30":["4G",["Celtiis"]],"bl-1-7":["5G",["Orange"]],"bl-2-15":["5G",["Orange"]],"bl-3-15":["5G",["Orange"]],"bl-3-30":["5G",["Orange"]],"bl-5-30":["5G",["Orange"]],"bl-10-30":["5G",["Orange"]],"bl-20-30":["5G",["Orange"]],"bm-1-7":["4G",["One"]],"bm-2-15":["4G",["One"]],"bm-3-30":["4G",["One"]],"bm-3-15":["4G",["One"]],"bm-5-30":["4G",["One"]],"bm-10-30":["4G",["One"]],"bm-20-30":["4G",["One"]],"bn-1-7":["5G",["DST"]],"bn-2-15":["5G",["DST"]],"bn-3-30":["5G",["DST"]],"bn-3-15":["5G",["DST"]],"bn-10-30":["5G",["DST"]],"bn-20-30":["5G",["DST"]],"bo-1-7":["4G",["VIVA"]],"bo-2-15":["4G",["VIVA"]],"bo-3-15":["4G",["VIVA"]],"bo-5-30":["4G",["VIVA"]],"bo-10-30":["4G",["VIVA"]],"bo-20-30":["4G",["VIVA"]],"bq-1-7":["4G",["SETAR","UTS Wireless Curacao"]],"bq-2-15":["4G",["SETAR","UTS Wireless Curacao"]],"bq-3-15":["4G",["SETAR","UTS Wireless Curacao"]],"bq-3-30":["4G",["SETAR","UTS Wireless Curacao"]],"bq-5-30":["4G",["SETAR","UTS Wireless Curacao"]],"bq-10-30":["4G",["SETAR","UTS Wireless Curacao"]],"bq-20-30":["4G",["SETAR","UTS Wireless Curacao"]],"br-1-7":["5G",["TIM"]],"br-2-15":["5G",["TIM"]],"br-3-15":["5G",["TIM"]],"br-3-30":["5G",["TIM"]],"br-5-30":["5G",["TIM"]],"br-10-30":["5G",["TIM"]],"br-20-30":["5G",["TIM"]],"br-50-30":["5G",["TIM"]],"bs-1-7":["4G",["BTC"]],"bs-2-15":["4G",["BTC"]],"bs-3-15":["4G",["BTC"]],"bs-3-30":["4G",["BTC"]],"bs-5-30":["4G",["BTC"]],"bs-10-30":["4G",["BTC"]],"bs-20-30":["4G",["BTC"]],"bt-1-7":["4G",["TashiCell"]],"bt-2-15":["4G",["TashiCell"]],"bt-3-30":["4G",["TashiCell"]],"bt-3-15":["4G",["TashiCell"]],"bt-5-30":["4G",["TashiCell"]],"bt-10-30":["4G",["TashiCell"]],"bt-20-30":["4G",["TashiCell"]],"bw-1-7":["4G",["beMobile","Orange"]],"bw-2-15":["4G",["beMobile","Orange"]],"bw-3-15":["4G",["beMobile","Orange"]],"bw-3-30":["4G",["beMobile","Orange"]],"bw-5-30":["4G",["beMobile","Orange"]],"bw-10-30":["4G",["beMobile","Orange"]],"bw-20-30":["4G",["beMobile","Orange"]],"by-1-7":["5G",["A1"]],"by-2-15":["5G",["A1"]],"by-3-15":["5G",["A1"]],"by-3-30":["5G",["A1"]],"by-5-30":["5G",["A1"]],"by-10-30":["5G",["A1"]],"by-20-30":["5G",["A1"]],"ca-1-7":["5G",["Rogers Wireless"]],"ca-1-7-premium":["5G",["Bell","Telus"]],"ca-2-15":["5G",["Rogers Wireless"]],"ca-3-15":["5G",["Rogers Wireless"]],"ca-3-30":["5G",["Rogers Wireless"]],"ca-3-30-premium":["5G",["Bell","Telus"]],"ca-3-15-premium":["5G",["Bell","Telus"]],"ca-5-30-premium":["5G",["Bell","Telus"]],"ca-5-30":["5G",["Rogers Wireless"]],"ca-10-30-premium":["5G",["Bell","Telus"]],"ca-10-30":["5G",["Rogers Wireless"]],"ca-20-30":["5G",["Rogers Wireless"]],"ca-20-30-premium":["5G",["Bell","Telus"]],"ca-50-30":["5G",["Rogers Wireless"]],"ca-75-30":["5G",["Telus"]],"cd-1-7":["5G",["Airtel"]],"cd-2-15":["5G",["Airtel"]],"cd-3-15":["5G",["Airtel"]],"cd-3-30":["5G",["Airtel"]],"cd-5-30":["5G",["Airtel"]],"cd-10-30":["5G",["Airtel"]],"cd-20-30":["5G",["Airtel"]],"cf-1-7":["3G",["Orange"]],"cf-2-15":["3G",["Orange"]],"cf-3-15":["3G",["Orange"]],"cf-5-30":["3G",["Orange"]],"cg-1-7":["4G",["Airtel"]],"cg-2-15":["4G",["Airtel"]],"cg-3-15":["4G",["Airtel"]],"cg-3-30":["4G",["Airtel"]],"cg-5-30":["4G",["Airtel"]],"cg-10-30":["4G",["Airtel"]],"cg-20-30":["4G",["Airtel"]],"ch-1-7":["5G",["Sunrise","Salt"]],"ch-2-15":["5G",["Sunrise","Salt"]],"ch-3-30":["5G",["Sunrise","Salt"]],"ch-3-15":["5G",["Sunrise","Salt"]],"ch-5-30":["5G",["Sunrise","Salt"]],"ch-10-30":["5G",["Sunrise","Salt"]],"ch-20-30":["5G",["Sunrise","Salt"]],"ch-50-180":["5G",["Sunrise","Salt"]],"ch-50-30":["5G",["Sunrise","Salt"]],"ci-1-7":["4G",["Orange"]],"ci-2-15":["4G",["Orange"]],"ci-3-15":["4G",["Orange"]],"ci-5-30":["4G",["Orange"]],"ci-10-30":["4G",["Orange"]],"ci-20-30":["4G",["Orange"]],"cl-1-7":["5G",["WOM"]],"cl-2-15":["5G",["WOM"]],"cl-3-15":["5G",["WOM"]],"cl-3-30":["5G",["WOM"]],"cl-5-30":["5G",["WOM"]],"cl-10-30":["5G",["WOM"]],"cl-20-30":["5G",["WOM"]],"cm-1-7":["4G",["Orange"]],"cm-2-15":["4G",["Orange"]],"cm-3-30":["4G",["Orange"]],"cm-3-15":["4G",["Orange"]],"cm-5-30":["4G",["Orange"]],"cm-10-30":["4G",["Orange"]],"cm-20-30":["4G",["Orange"]],"co-1-7":["4G/5G",["movistar","Claro"]],"co-2-15":["4G/5G",["movistar","Claro"]],"co-3-30":["4G/5G",["movistar","Claro"]],"co-3-15":["4G/5G",["movistar","Claro"]],"co-5-30":["4G/5G",["movistar","Claro"]],"co-10-30":["4G/5G",["movistar","Claro"]],"co-20-30":["4G/5G",["movistar","Claro"]],"cn-1-7":["5G",["China Mobile"]],"cn-1-7-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-2-15":["5G",["China Mobile"]],"cn-3-15-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-3-30-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-3-15":["5G",["China Mobile"]],"cn-3-30":["5G",["China Mobile"]],"cn-5-30-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-5-30":["5G",["China Mobile"]],"cn-10-30":["5G",["China Mobile"]],"cn-10-30-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-20-30-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-20-30":["5G",["China Mobile"]],"cn-50-30-nonhkip":["5G",["China Unicom","China Telecom"]],"cn-50-180":["5G",["China Mobile"]],"cn-50-30":["5G",["China Mobile"]],"cv-1-7":["4G",["CVMOVEL"]],"cv-2-15":["4G",["CVMOVEL"]],"cv-3-15":["4G",["CVMOVEL"]],"cv-3-30":["4G",["CVMOVEL"]],"cv-5-30":["4G",["CVMOVEL"]],"cv-10-30":["4G",["CVMOVEL"]],"cv-20-30":["4G",["CVMOVEL"]],"cr-1-7":["4G",["Claro"]],"cr-2-15":["4G",["Claro"]],"cr-3-15":["4G",["Claro"]],"cr-3-30":["4G",["Claro"]],"cr-5-30":["4G",["Claro"]],"cr-10-30":["4G",["Claro"]],"cr-20-30":["4G",["Claro"]],"cw-1-7":["4G",["Chippie"]],"cw-2-15":["4G",["Chippie"]],"cw-3-15":["4G",["Chippie"]],"cw-3-30":["4G",["Chippie"]],"cw-5-30":["4G",["Chippie"]],"cw-10-30":["4G",["Chippie"]],"cw-20-30":["4G",["Chippie"]],"cy-1-7":["5G",["Vodafone","Epic"]],"cy-2-15":["5G",["Vodafone","Epic"]],"cy-3-15":["5G",["Vodafone","Epic"]],"cy-3-30":["5G",["Vodafone","Epic"]],"cy-5-30":["5G",["Vodafone","Epic"]],"cy-10-30":["5G",["Vodafone","Epic"]],"cy-20-30":["5G",["Vodafone","Epic"]],"cy-50-180":["5G",["Vodafone","Epic"]],"cz-1-7":["5G",["O2","Vodafone"]],"cz-2-15":["5G",["O2","Vodafone"]],"cz-3-15":["5G",["O2","Vodafone"]],"cz-3-30":["5G",["O2","Vodafone"]],"cz-5-30":["5G",["O2","Vodafone"]],"cz-10-30":["5G",["O2","Vodafone"]],"cz-20-30":["5G",["O2","Vodafone"]],"cz-50-180":["5G",["O2","Vodafone"]],"de-1-7":["5G",["O2","Vodafone"]],"de-2-15":["5G",["O2","Vodafone"]],"de-3-15":["5G",["O2","Vodafone"]],"de-3-30":["5G",["O2","Vodafone"]],"de-5-30":["5G",["O2","Vodafone"]],"de-10-30":["5G",["O2","Vodafone"]],"de-20-30":["5G",["O2","Vodafone"]],"de-50-30":["5G",["O2","Vodafone"]],"de-50-180":["5G",["O2","Vodafone"]],"dk-1-7":["5G",["TDC","3"]],"dk-2-15":["5G",["TDC","3"]],"dk-3-15":["5G",["TDC","3"]],"dk-3-30":["5G",["TDC","3"]],"dk-5-30":["5G",["TDC","3"]],"dk-10-30":["5G",["TDC","3"]],"dk-20-30":["5G",["TDC","3"]],"dk-50-180":["5G",["TDC","3"]],"dm-1-7":["4G",["FLOW"]],"dm-2-15":["4G",["FLOW"]],"dm-3-15":["4G",["FLOW"]],"dm-3-30":["4G",["FLOW"]],"dm-5-30":["4G",["FLOW"]],"dm-10-30":["4G",["FLOW"]],"dm-20-30":["4G",["FLOW"]],"do-1-7":["5G",["Altice"]],"do-2-15":["5G",["Altice"]],"do-3-30":["5G",["Altice"]],"do-3-15":["5G",["Altice"]],"do-5-30":["5G",["Altice"]],"do-10-30":["5G",["Altice"]],"do-20-30":["5G",["Altice"]],"dz-1-7":["4G/5G",["Mobilis","Ooredoo"]],"dz-2-15":["4G/5G",["Mobilis","Ooredoo"]],"dz-3-30":["4G/5G",["Mobilis","Ooredoo"]],"dz-3-15":["4G/5G",["Mobilis","Ooredoo"]],"dz-5-30":["4G/5G",["Mobilis","Ooredoo"]],"dz-10-30":["4G/5G",["Mobilis","Ooredoo"]],"dz-20-30":["4G/5G",["Mobilis","Ooredoo"]],"dz-50-30":["4G/5G",["Mobilis","Ooredoo"]],"ec-1-7":["3G/4G",["Claro","Movistar"]],"ec-2-15":["3G/4G",["Claro","Movistar"]],"ec-3-30":["3G/4G",["Claro","Movistar"]],"ec-3-15":["3G/4G",["Claro","Movistar"]],"ec-5-30":["3G/4G",["Claro","Movistar"]],"ec-10-30":["3G/4G",["Claro","Movistar"]],"ec-20-30":["3G/4G",["Claro","Movistar"]],"ee-1-7":["5G",["Tele2","Telia"]],"ee-2-15":["5G",["Tele2","Telia"]],"ee-3-15":["5G",["Tele2","Telia"]],"ee-3-30":["5G",["Tele2","Telia"]],"ee-5-30":["5G",["Tele2","Telia"]],"ee-10-30":["5G",["Tele2","Telia"]],"ee-20-30":["5G",["Tele2","Telia"]],"ee-50-180":["5G",["Tele2","Telia"]],"eg-1-7":["5G",["Orange"]],"eg-2-15":["5G",["Orange"]],"eg-3-15":["5G",["Orange"]],"eg-3-30":["5G",["Orange"]],"eg-5-30":["5G",["Orange"]],"eg-10-30":["5G",["Orange"]],"eg-20-30":["5G",["Orange"]],"es-1-7":["5G",["Orange","Movistar"]],"es-2-15":["5G",["Orange","Movistar"]],"es-3-15":["5G",["Orange","Movistar"]],"es-3-30":["5G",["Orange","Movistar"]],"es-5-30":["5G",["Orange","Movistar"]],"es-10-30":["5G",["Orange","Movistar"]],"es-20-30":["5G",["Orange","Movistar"]],"es-50-30":["5G",["Orange","Movistar"]],"es-50-180":["5G",["Orange","Movistar"]],"et-1-7":["5G",["Safaricom"]],"et-2-15":["5G",["Safaricom"]],"et-3-30":["5G",["Safaricom"]],"et-3-15":["5G",["Safaricom"]],"et-5-30":["5G",["Safaricom"]],"et-10-30":["5G",["Safaricom"]],"et-20-30":["5G",["Safaricom"]],"fi-1-7":["5G",["DNA"]],"fi-2-15":["5G",["DNA"]],"fi-3-15":["5G",["DNA"]],"fi-3-30":["5G",["DNA"]],"fi-5-30":["5G",["DNA"]],"fi-10-30":["5G",["DNA"]],"fi-20-30":["5G",["DNA"]],"fi-50-180":["5G",["DNA"]],"fj-1-7":["4G",["Vodafone"]],"fj-2-15":["4G",["Vodafone"]],"fj-3-15":["4G",["Vodafone"]],"fj-3-30":["4G",["Vodafone"]],"fj-5-30":["4G",["Vodafone"]],"fj-10-30":["4G",["Vodafone"]],"fj-20-30":["4G",["Vodafone"]],"fo-1-7":["5G",["Faroese Telecom"]],"fo-2-15":["5G",["Faroese Telecom"]],"fo-3-15":["5G",["Faroese Telecom"]],"fo-3-30":["5G",["Faroese Telecom"]],"fo-5-30":["5G",["Faroese Telecom"]],"fo-10-30":["5G",["Faroese Telecom"]],"fo-20-30":["5G",["Faroese Telecom"]],"fr-1-7":["5G",["SFR"]],"fr-2-15":["5G",["SFR"]],"fr-3-15":["5G",["SFR"]],"fr-3-30":["5G",["SFR"]],"fr-5-30":["5G",["SFR"]],"fr-10-30":["5G",["SFR"]],"fr-20-30":["5G",["SFR"]],"fr-50-180":["5G",["SFR"]],"fr-50-30":["5G",["SFR"]],"ga-1-7":["4G",["Airtel"]],"ga-2-15":["4G",["Airtel"]],"ga-3-30":["4G",["Airtel"]],"ga-3-15":["4G",["Airtel"]],"ga-5-30":["4G",["Airtel"]],"ga-10-30":["4G",["Airtel"]],"ga-20-30":["4G",["Airtel"]],"gb-1-7":["4G/5G",["3","O2","Vodafone"]],"gb-2-15":["4G/5G",["3","O2","Vodafone"]],"gb-3-15":["4G/5G",["3","O2","Vodafone"]],"gb-3-30":["4G/5G",["3","O2","Vodafone"]],"gb-5-30":["4G/5G",["3","O2","Vodafone"]],"gb-10-30":["4G/5G",["3","O2","Vodafone"]],"gb-20-30":["4G/5G",["3","O2","Vodafone"]],"gb-50-30":["4G/5G",["3","O2","Vodafone"]],"gb-50-180":["4G/5G",["3","O2","Vodafone"]],"gd-1-7":["4G",["FLOW"]],"gd-2-15":["4G",["FLOW"]],"gd-3-15":["4G",["FLOW"]],"gd-3-30":["4G",["FLOW"]],"gd-5-30":["4G",["FLOW"]],"gd-10-30":["4G",["FLOW"]],"gd-20-30":["4G",["FLOW"]],"ge-1-7":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"ge-2-15":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"ge-3-15":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"ge-3-30":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"ge-5-30":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"ge-10-30":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"ge-20-30":["4G/5G",["Magti","Beeline","Geocell(Silknet)"]],"gf-1-7":["5G",["Orange"]],"gf-2-15":["5G",["Orange"]],"gf-3-15":["5G",["Orange"]],"gf-3-30":["5G",["Orange"]],"gf-5-30":["5G",["Orange"]],"gf-10-30":["5G",["Orange"]],"gf-20-30":["5G",["Orange"]],"gg-1-7":["4G",["Sure"]],"gg-2-15":["4G",["Sure"]],"gg-3-15":["4G",["Sure"]],"gg-3-30":["4G",["Sure"]],"gg-5-30":["4G",["Sure"]],"gg-20-30":["4G",["Sure"]],"gh-1-7":["5G",["Vodafone"]],"gh-2-15":["5G",["Vodafone"]],"gh-3-15":["5G",["Vodafone"]],"gh-3-30":["5G",["Vodafone"]],"gh-5-30":["5G",["Vodafone"]],"gh-10-30":["5G",["Vodafone"]],"gh-20-30":["5G",["Vodafone"]],"gi-1-7":["5G",["GibTel"]],"gi-2-15":["5G",["GibTel"]],"gi-3-30":["5G",["GibTel"]],"gi-3-15":["5G",["GibTel"]],"gi-5-30":["5G",["GibTel"]],"gi-10-30":["5G",["GibTel"]],"gi-20-30":["5G",["GibTel"]],"gl-1-7":["4G",["TELE Greenland"]],"gl-2-15":["4G",["TELE Greenland"]],"gl-3-15":["4G",["TELE Greenland"]],"gl-3-30":["4G",["TELE Greenland"]],"gl-5-30":["4G",["TELE Greenland"]],"gl-10-30":["4G",["TELE Greenland"]],"gl-20-30":["4G",["TELE Greenland"]],"gm-1-7":["4G",["Comium"]],"gm-2-15":["4G",["Comium"]],"gm-3-15":["4G",["Comium"]],"gm-3-30":["4G",["Comium"]],"gm-5-30":["4G",["Comium"]],"gm-10-30":["4G",["Comium"]],"gm-20-30":["4G",["Comium"]],"gn-1-7":["4G",["Orange"]],"gn-2-15":["4G",["Orange"]],"gn-3-15":["4G",["Orange"]],"gn-3-30":["4G",["Orange"]],"gn-5-30":["4G",["Orange"]],"gn-10-30":["4G",["Orange"]],"gn-20-30":["4G",["Orange"]],"gp-1-7":["5G",["Orange"]],"gp-2-15":["5G",["Orange"]],"gp-3-30":["5G",["Orange"]],"gp-3-15":["5G",["Orange"]],"gp-5-30":["5G",["Orange"]],"gp-10-30":["5G",["Orange"]],"gp-20-30":["5G",["Orange"]],"gr-1-7":["5G",["Wind","Vodafone"]],"gr-2-15":["5G",["Wind","Vodafone"]],"gr-3-30":["5G",["Wind","Vodafone"]],"gr-3-15":["5G",["Wind","Vodafone"]],"gr-5-30":["5G",["Wind","Vodafone"]],"gr-10-30":["5G",["Wind","Vodafone"]],"gr-20-30":["5G",["Wind","Vodafone"]],"gr-50-180":["5G",["Wind","Vodafone"]],"gr-50-30":["5G",["Wind","Vodafone"]],"gt-1-7":["3G/4G",["Claro","movistar"]],"gt-2-15":["3G/4G",["Claro","movistar"]],"gt-3-15":["3G/4G",["Claro","movistar"]],"gt-3-30":["3G/4G",["Claro","movistar"]],"gt-5-30":["3G/4G",["Claro","movistar"]],"gt-10-30":["3G/4G",["Claro","movistar"]],"gt-20-30":["3G/4G",["Claro","movistar"]],"gu-1-7":["4G",["GTA Wireless"]],"gu-2-15":["4G",["GTA Wireless"]],"gu-3-30":["4G",["GTA Wireless"]],"gu-3-15":["4G",["GTA Wireless"]],"gu-5-30":["4G",["GTA Wireless"]],"gu-10-30":["4G",["GTA Wireless"]],"gu-20-30":["4G",["GTA Wireless"]],"gw-1-7":["4G",["Orange"]],"gw-2-15":["4G",["Orange"]],"gw-3-15":["4G",["Orange"]],"gw-3-30":["4G",["Orange"]],"gw-5-30":["4G",["Orange"]],"gw-10-30":["4G",["Orange"]],"gw-20-30":["4G",["Orange"]],"gy-1-7":["4G",["Digicel"]],"gy-2-15":["4G",["Digicel"]],"gy-3-30":["4G",["Digicel"]],"gy-3-15":["4G",["Digicel"]],"gy-5-30":["4G",["Digicel"]],"gy-10-30":["4G",["Digicel"]],"gy-20-30":["4G",["Digicel"]],"hk-1-7-nonhkip":["5G",["csl","SmarTone"]],"hk-1-7":["5G",["csl","SmarTone"]],"hk-2-15":["5G",["csl","SmarTone"]],"hk-3-15":["5G",["csl","SmarTone"]],"hk-3-30":["5G",["csl","SmarTone"]],"hk-3-30-nonhkip":["5G",["csl","SmarTone"]],"hk-3-15-nonhkip":["5G",["csl","SmarTone"]],"hk-5-30-nonhkip":["5G",["csl","SmarTone"]],"hk-5-30":["5G",["csl","SmarTone"]],"hk-10-30":["5G",["csl","SmarTone"]],"hk-10-30-nonhkip":["5G",["csl","SmarTone"]],"hk-20-30":["5G",["csl","SmarTone"]],"hk-20-30-nonhkip":["5G",["csl","SmarTone"]],"hk-50-180":["5G",["csl","SmarTone"]],"hk-50-30":["5G",["csl","SmarTone"]],"hn-1-7":["4G",["Claro"]],"hn-2-15":["4G",["Claro"]],"hn-3-30":["4G",["Claro"]],"hn-3-15":["4G",["Claro"]],"hn-5-30":["4G",["Claro"]],"hn-10-30":["4G",["Claro"]],"hn-20-30":["4G",["Claro"]],"hr-1-7":["5G",["Tele2"]],"hr-2-15":["5G",["Tele2"]],"hr-3-30":["5G",["Tele2"]],"hr-3-15":["5G",["Tele2"]],"hr-5-30":["5G",["Tele2"]],"hr-10-30":["5G",["Tele2"]],"hr-20-30":["5G",["Tele2"]],"hr-50-180":["5G",["Tele2"]],"ht-1-7":["4G",["Digicel"]],"ht-2-15":["4G",["Digicel"]],"ht-3-15":["4G",["Digicel"]],"ht-3-30":["4G",["Digicel"]],"ht-5-30":["4G",["Digicel"]],"ht-10-30":["4G",["Digicel"]],"ht-20-30":["4G",["Digicel"]],"hu-1-7":["5G",["Telenor Hungary","Vodafone"]],"hu-2-15":["5G",["Telenor Hungary","Vodafone"]],"hu-3-30":["5G",["Telenor Hungary","Vodafone"]],"hu-3-15":["5G",["Telenor Hungary","Vodafone"]],"hu-5-30":["5G",["Telenor Hungary","Vodafone"]],"hu-10-30":["5G",["Telenor Hungary","Vodafone"]],"hu-20-30":["5G",["Telenor Hungary","Vodafone"]],"hu-50-180":["5G",["Telenor Hungary","Vodafone"]],"id-1-7":["4G/5G",["Telkomsel","XL","Indosat"]],"id-1-7-nonhkip":["4G/5G",["Telkomsel","XL","Indosat"]],"id-2-15":["4G/5G",["Telkomsel","XL","Indosat"]],"id-3-15":["4G/5G",["Telkomsel","XL","Indosat"]],"id-3-30":["4G/5G",["Telkomsel","XL","Indosat"]],"id-3-15-nonhkip":["4G/5G",["Telkomsel","XL","Indosat"]],"id-3-30-nonhkip":["4G/5G",["Telkomsel","XL","Indosat"]],"id-5-30-nonhkip":["4G/5G",["Telkomsel","XL","Indosat"]],"id-5-30":["4G/5G",["Telkomsel","XL","Indosat"]],"id-10-30":["4G/5G",["Telkomsel","XL","Indosat"]],"id-10-30-nonhkip":["4G/5G",["Telkomsel","XL","Indosat"]],"id-20-30-nonhkip":["4G/5G",["Telkomsel","XL","Indosat"]],"id-20-30":["4G/5G",["Telkomsel","XL","Indosat"]],"id-50-30":["4G/5G",["Telkomsel","XL","Indosat"]],"ie-1-7":["5G",["Eir"]],"ie-2-15":["5G",["Eir"]],"ie-3-15":["5G",["Eir"]],"ie-3-30":["5G",["Eir"]],"ie-5-30":["5G",["Eir"]],"ie-10-30":["5G",["Eir"]],"ie-20-30":["5G",["Eir"]],"ie-50-180":["5G",["Eir"]],"il-1-7":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-2-15":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-3-15":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-3-30":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-5-30":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-10-30":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-20-30":["5G",["Hot Mobile","Cellcom","Pelephone"]],"il-50-180":["5G",["Hot Mobile","Cellcom","Pelephone"]],"in-1-7-premium":["4G/5G",["AirTel","Jio"]],"in-1-7":["5G",["AirTel"]],"in-2-15":["5G",["AirTel"]],"in-3-30":["5G",["AirTel"]],"in-3-15":["5G",["AirTel"]],"in-3-30-premium":["4G/5G",["AirTel","Jio"]],"in-3-15-premium":["4G/5G",["AirTel","Jio"]],"in-5-30-premium":["4G/5G",["AirTel","Jio"]],"in-5-30":["5G",["AirTel"]],"in-10-30":["5G",["AirTel"]],"in-10-30-premium":["4G/5G",["AirTel","Jio"]],"in-20-30":["5G",["AirTel"]],"in-20-30-premium":["4G/5G",["AirTel","Jio"]],"in-50-30":["5G",["AirTel"]],"iq-1-7":["4G",["Asia Cell"]],"iq-2-15":["4G",["Asia Cell"]],"iq-3-30":["4G",["Asia Cell"]],"iq-3-15":["4G",["Asia Cell"]],"iq-5-30":["4G",["Asia Cell"]],"iq-10-30":["4G",["Asia Cell"]],"iq-20-30":["4G",["Asia Cell"]],"is-1-7":["5G",["Nova","Síminn"]],"is-2-15":["5G",["Nova","Síminn"]],"is-3-30":["5G",["Nova","Síminn"]],"is-3-15":["5G",["Nova","Síminn"]],"is-5-30":["5G",["Nova","Síminn"]],"is-10-30":["5G",["Nova","Síminn"]],"is-20-30":["5G",["Nova","Síminn"]],"is-50-180":["5G",["Nova","Síminn"]],"is-50-30":["5G",["Nova","Síminn"]],"it-1-7":["5G",["TIM","Iliad","Wind"]],"it-2-15":["5G",["TIM","Iliad","Wind"]],"it-3-15":["5G",["TIM","Iliad","Wind"]],"it-3-30":["5G",["TIM","Iliad","Wind"]],"it-5-30":["5G",["TIM","Iliad","Wind"]],"it-10-30":["5G",["TIM","Iliad","Wind"]],"it-20-30":["5G",["TIM","Iliad","Wind"]],"it-50-180":["5G",["TIM","Iliad","Wind"]],"it-50-30":["5G",["TIM","Iliad","Wind"]],"jm-1-7":["4G",["FLOW"]],"jm-2-15":["4G",["FLOW"]],"jm-3-15":["4G",["FLOW"]],"jm-3-30":["4G",["FLOW"]],"jm-5-30":["4G",["FLOW"]],"jm-10-30":["4G",["FLOW"]],"jm-20-30":["4G",["FLOW"]],"jo-1-7":["4G",["Zain"]],"jo-2-15":["4G",["Zain"]],"jo-3-15":["4G",["Zain"]],"jo-3-30":["4G",["Zain"]],"jo-5-30":["4G",["Zain"]],"jo-10-30":["4G",["Zain"]],"jo-20-30":["4G",["Zain"]],"jp-1-7-iij":["5G",["NTT docomo"]],"jp-1-7":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-1-7-nonhkip":["5G",["KDDI/au","SoftBank"]],"jp-2-15":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-3-30-iij":["5G",["NTT docomo"]],"jp-3-30":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-3-15":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-3-30-nonhkip":["5G",["KDDI/au","SoftBank"]],"jp-3-15-nonhkip":["5G",["KDDI/au","SoftBank"]],"jp-3-15-iij":["5G",["NTT docomo"]],"jp-5-30-nonhkip":["5G",["KDDI/au","SoftBank"]],"jp-5-30":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-5-30-iij":["5G",["NTT docomo"]],"jp-10-30":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-10-30-iij":["5G",["NTT docomo"]],"jp-10-30-nonhkip":["5G",["KDDI/au","SoftBank"]],"jp-12-4-kddi":["5G",["KDDI/au"]],"jp-20-30-iij":["5G",["NTT docomo"]],"jp-20-30":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-20-30-nonhkip":["5G",["KDDI/au","SoftBank"]],"jp-21-7-kddi":["5G",["KDDI/au"]],"jp-30-10-kddi":["5G",["KDDI/au"]],"jp-50-30":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-50-180":["5G",["NTT docomo","Rakuten Mobile","KDDI/au","SoftBank"]],"jp-50-30-iij":["5G",["NTT docomo"]],"jp-unl-3-kddi":["5G",["KDDI/au"]],"jp-unl-5-kddi":["5G",["KDDI/au"]],"jp-unl-7-kddi":["5G",["KDDI/au"]],"jp-unl-10-kddi":["5G",["KDDI/au"]],"jp-unl-15-kddi":["5G",["KDDI/au"]],"jp-unl-5-10m-kddi":["5G",["KDDI/au"]],"jp-unl-10-10m-kddi":["5G",["KDDI/au"]],"jp-unl-3-10m-kddi":["5G",["KDDI/au"]],"ke-1-7":["4G",["Safaricom"]],"ke-2-15":["4G",["Safaricom"]],"ke-3-15":["4G",["Safaricom"]],"ke-3-30":["4G",["Safaricom"]],"ke-5-30":["4G",["Safaricom"]],"ke-10-30":["4G",["Safaricom"]],"ke-20-30":["4G",["Safaricom"]],"kg-1-7":["4G",["Beeline"]],"kg-2-15":["4G",["Beeline"]],"kg-3-30":["4G",["Beeline"]],"kg-3-15":["4G",["Beeline"]],"kg-5-30":["4G",["Beeline"]],"kg-10-30":["4G",["Beeline"]],"kg-20-30":["4G",["Beeline"]],"kh-1-7":["4G",["Metfone","Cellcard"]],"kh-2-15":["4G",["Metfone","Cellcard"]],"kh-3-15":["4G",["Metfone","Cellcard"]],"kh-3-30":["4G",["Metfone","Cellcard"]],"kh-5-30":["4G",["Metfone","Cellcard"]],"kh-10-30":["4G",["Metfone","Cellcard"]],"kh-20-30":["4G",["Metfone","Cellcard"]],"kn-1-7":["4G",["FLOW"]],"kn-3-30":["4G",["FLOW"]],"kn-3-15":["4G",["FLOW"]],"kn-5-30":["4G",["FLOW"]],"kn-10-30":["4G",["FLOW"]],"kn-20-30":["4G",["FLOW"]],"kr-1-7-nonhkip":["5G",["SKTelecom","LG Uplus"]],"kr-1-7":["5G",["SKTelecom","LG Uplus"]],"kr-2-15":["5G",["SKTelecom","LG Uplus"]],"kr-3-30":["5G",["SKTelecom","LG Uplus"]],"kr-3-15":["5G",["SKTelecom","LG Uplus"]],"kr-3-15-nonhkip":["5G",["SKTelecom","LG Uplus"]],"kr-3-30-nonhkip":["5G",["SKTelecom","LG Uplus"]],"kr-5-30-nonhkip":["5G",["SKTelecom","LG Uplus"]],"kr-5-30":["5G",["SKTelecom","LG Uplus"]],"kr-10-30-nonhkip":["5G",["SKTelecom","LG Uplus"]],"kr-10-30":["5G",["SKTelecom","LG Uplus"]],"kr-20-30-nonhkip":["5G",["SKTelecom","LG Uplus"]],"kr-20-30":["5G",["SKTelecom","LG Uplus"]],"kr-50-30":["5G",["SKTelecom","LG Uplus"]],"kw-1-7":["5G",["Ooredoo","STC"]],"kw-2-15":["5G",["Ooredoo","STC"]],"kw-3-30":["5G",["Ooredoo","STC"]],"kw-3-15":["5G",["Ooredoo","STC"]],"kw-5-30":["5G",["Ooredoo","STC"]],"kw-10-30":["5G",["Ooredoo","STC"]],"kw-20-30":["5G",["Ooredoo","STC"]],"ky-1-7":["4G",["FLOW"]],"ky-2-15":["4G",["FLOW"]],"ky-3-30":["4G",["FLOW"]],"ky-3-15":["4G",["FLOW"]],"ky-5-30":["4G",["FLOW"]],"ky-10-30":["4G",["FLOW"]],"ky-20-30":["4G",["FLOW"]],"kz-1-7":["4G",["Beeline"]],"kz-2-15":["4G",["Beeline"]],"kz-3-30":["4G",["Beeline"]],"kz-3-15":["4G",["Beeline"]],"kz-5-30":["4G",["Beeline"]],"kz-10-30":["4G",["Beeline"]],"kz-20-30":["4G",["Beeline"]],"la-1-7":["5G",["Lao Telecom"]],"la-1-7-premium":["4G/5G",["Lao Telecom","ETL(Best Telecom)"]],"la-2-15":["5G",["Lao Telecom"]],"la-3-15-premium":["4G/5G",["ETL(Best Telecom)","Lao Telecom"]],"la-3-30":["5G",["Lao Telecom"]],"la-3-15":["5G",["Lao Telecom"]],"la-3-30-premium":["4G/5G",["ETL(Best Telecom)","Lao Telecom"]],"la-5-30":["5G",["Lao Telecom"]],"la-5-30-premium":["4G/5G",["Lao Telecom","ETL(Best Telecom)"]],"la-10-30":["5G",["Lao Telecom"]],"la-10-30-premium":["4G/5G",["ETL(Best Telecom)","Lao Telecom"]],"la-20-30-premium":["4G/5G",["ETL(Best Telecom)","Lao Telecom"]],"la-20-30":["5G",["Lao Telecom"]],"lc-1-7":["4G",["FLOW"]],"lc-2-15":["4G",["FLOW"]],"lc-3-30":["4G",["FLOW"]],"lc-3-15":["4G",["FLOW"]],"lc-5-30":["4G",["FLOW"]],"lc-10-30":["4G",["FLOW"]],"lc-20-30":["4G",["FLOW"]],"li-1-7":["4G/5G",["7acht","FL1"]],"li-2-15":["4G/5G",["7acht","FL1"]],"li-3-15":["4G/5G",["7acht","FL1"]],"li-3-30":["4G/5G",["7acht","FL1"]],"li-5-30":["4G/5G",["7acht","FL1"]],"li-10-30":["4G/5G",["7acht","FL1"]],"li-20-30":["4G/5G",["7acht","FL1"]],"li-50-30":["4G/5G",["7acht","FL1"]],"lk-1-7":["4G",["Hutch"]],"lk-2-15":["4G",["Hutch"]],"lk-3-30":["4G",["Hutch"]],"lk-3-15":["4G",["Hutch"]],"lk-5-30":["4G",["Hutch"]],"lk-10-30":["4G",["Hutch"]],"lk-20-30":["4G",["Hutch"]],"lk-50-30":["4G",["Hutch"]],"lk-50-180":["4G",["Hutch"]],"lr-1-7":["4G",["Orange"]],"lr-2-15":["4G",["Orange"]],"lr-3-15":["4G",["Orange"]],"lr-3-30":["4G",["Orange"]],"lr-5-30":["4G",["Orange"]],"ls-1-7":["4G",["Vodacom"]],"ls-2-15":["4G",["Vodacom"]],"ls-3-15":["4G",["Vodacom"]],"ls-3-30":["4G",["Vodacom"]],"ls-5-30":["4G",["Vodacom"]],"ls-10-30":["4G",["Vodacom"]],"ls-20-30":["4G",["Vodacom"]],"lt-1-7":["5G",["Tele2"]],"lt-2-15":["5G",["Tele2"]],"lt-3-30":["5G",["Tele2"]],"lt-3-15":["5G",["Tele2"]],"lt-5-30":["5G",["Tele2"]],"lt-10-30":["5G",["Tele2"]],"lt-20-30":["5G",["Tele2"]],"lt-50-180":["5G",["Tele2"]],"lu-1-7":["5G",["POST"]],"lu-2-15":["5G",["POST"]],"lu-3-30":["5G",["POST"]],"lu-3-15":["5G",["POST"]],"lu-5-30":["5G",["POST"]],"lu-10-30":["5G",["POST"]],"lu-20-30":["5G",["POST"]],"lu-50-180":["5G",["POST"]],"lv-1-7":["5G",["Tele2"]],"lv-2-15":["5G",["Tele2"]],"lv-3-30":["5G",["Tele2"]],"lv-3-15":["5G",["Tele2"]],"lv-5-30":["5G",["Tele2"]],"lv-10-30":["5G",["Tele2"]],"lv-20-30":["5G",["Tele2"]],"lv-50-180":["5G",["Tele2"]],"ly-1-7":["4G",["Madar"]],"ly-2-15":["4G",["Madar"]],"ly-3-15":["4G",["Madar"]],"ly-3-30":["4G",["Madar"]],"ly-5-30":["4G",["Madar"]],"ly-10-30":["4G",["Madar"]],"ly-20-30":["4G",["Madar"]],"ma-1-7":["4G/5G",["IAM","Orange Morocco"]],"ma-2-15":["4G/5G",["IAM","Orange Morocco"]],"ma-3-15":["4G/5G",["IAM","Orange Morocco"]],"ma-3-30":["4G/5G",["IAM","Orange Morocco"]],"ma-5-30":["4G/5G",["IAM","Orange Morocco"]],"ma-10-30":["4G/5G",["IAM","Orange Morocco"]],"ma-20-30":["4G/5G",["IAM","Orange Morocco"]],"ma-50-30":["4G/5G",["IAM","Orange Morocco"]],"mc-1-7":["5G",["Monaco Telecom"]],"mc-2-15":["5G",["Monaco Telecom"]],"mc-3-30":["5G",["Monaco Telecom"]],"mc-3-15":["5G",["Monaco Telecom"]],"mc-5-30":["5G",["Monaco Telecom"]],"mc-10-30":["5G",["Monaco Telecom"]],"mc-20-30":["5G",["Monaco Telecom"]],"md-1-7":["5G",["Orange"]],"md-2-15":["5G",["Orange"]],"md-3-30":["5G",["Orange"]],"md-3-15":["5G",["Orange"]],"md-5-30":["5G",["Orange"]],"md-10-30":["5G",["Orange"]],"md-20-30":["5G",["Orange"]],"me-1-7":["5G",["m:tel CG"]],"me-2-15":["5G",["m:tel CG"]],"me-3-30":["5G",["m:tel CG"]],"me-3-15":["5G",["m:tel CG"]],"me-5-30":["5G",["m:tel CG"]],"me-10-30":["5G",["m:tel CG"]],"me-20-30":["5G",["m:tel CG"]],"mf-1-7":["5G",["Orange"]],"mf-2-15":["5G",["Orange"]],"mf-3-30":["5G",["Orange"]],"mf-3-15":["5G",["Orange"]],"mf-5-30":["5G",["Orange"]],"mf-10-30":["5G",["Orange"]],"mf-20-30":["5G",["Orange"]],"mg-1-7":["4G",["Telma"]],"mg-2-15":["4G",["Telma"]],"mg-3-15":["4G",["Telma"]],"mg-5-30":["4G",["Telma"]],"mg-10-30":["4G",["Telma"]],"mk-1-7":["5G",["vip"]],"mk-2-15":["5G",["vip"]],"mk-3-15":["5G",["vip"]],"mk-3-30":["5G",["vip"]],"mk-5-30":["5G",["vip"]],"mk-10-30":["5G",["vip"]],"mk-20-30":["5G",["vip"]],"ml-1-7":["4G",["Orange","Malitel"]],"ml-2-15":["4G",["Orange","Malitel"]],"ml-3-15":["4G",["Orange","Malitel"]],"mn-1-7":["4G",["Mobicom"]],"mn-2-15":["4G",["Mobicom"]],"mn-3-30":["4G",["Mobicom"]],"mn-3-15":["4G",["Mobicom"]],"mn-5-30":["4G",["Mobicom"]],"mn-10-30":["4G",["Mobicom"]],"mn-20-30":["4G",["Mobicom"]],"mo-1-7":["4G",["CTM"]],"mo-1-7-nonhkip":["5G",["CTM"]],"mo-2-15":["4G",["CTM"]],"mo-3-30-nonhkip":["5G",["CTM"]],"mo-3-30":["4G",["CTM"]],"mo-3-15":["4G",["CTM"]],"mo-3-15-nonhkip":["5G",["CTM"]],"mo-5-30":["4G",["CTM"]],"mo-5-30-nonhkip":["5G",["CTM"]],"mo-10-30":["4G",["CTM"]],"mo-10-30-nonhkip":["5G",["CTM"]],"mo-20-30":["4G",["CTM"]],"mo-20-30-nonhkip":["5G",["CTM"]],"mo-50-30":["4G",["CTM"]],"mo-50-180":["4G",["CTM"]],"mq-1-7":["5G",["Orange"]],"mq-2-15":["5G",["Orange"]],"mq-3-30":["5G",["Orange"]],"mq-3-15":["5G",["Orange"]],"mq-5-30":["5G",["Orange"]],"mq-10-30":["5G",["Orange"]],"mq-20-30":["5G",["Orange"]],"mr-1-7":["4G",["Mattel"]],"mr-2-15":["4G",["Mattel"]],"mr-3-15":["4G",["Mattel"]],"mr-3-30":["4G",["Mattel"]],"mr-5-30":["4G",["Mattel"]],"mr-10-30":["4G",["Mattel"]],"mr-20-30":["4G",["Mattel"]],"ms-1-7":["4G",["FLOW"]],"ms-3-30":["4G",["FLOW"]],"ms-3-15":["4G",["FLOW"]],"ms-5-30":["4G",["FLOW"]],"ms-10-30":["4G",["FLOW"]],"ms-20-30":["4G",["FLOW"]],"mt-1-7":["5G",["Vodafone","GO"]],"mt-2-15":["5G",["Vodafone","GO"]],"mt-3-15":["5G",["Vodafone","GO"]],"mt-3-30":["5G",["Vodafone","GO"]],"mt-5-30":["5G",["Vodafone","GO"]],"mt-10-30":["5G",["Vodafone","GO"]],"mt-20-30":["5G",["Vodafone","GO"]],"mu-1-7":["4G/5G",["Emtel","my.t"]],"mu-2-15":["4G/5G",["Emtel","my.t"]],"mu-3-15":["4G/5G",["Emtel","my.t"]],"mu-3-30":["4G/5G",["Emtel","my.t"]],"mu-5-30":["4G/5G",["Emtel","my.t"]],"mu-10-30":["4G/5G",["Emtel","my.t"]],"mu-20-30":["4G/5G",["Emtel","my.t"]],"mv-1-7":["4G",["Dhiraagu"]],"mv-2-15":["4G",["Dhiraagu"]],"mv-3-15":["4G",["Dhiraagu"]],"mv-3-30":["4G",["Dhiraagu"]],"mv-5-30":["4G",["Dhiraagu"]],"mv-10-30":["4G",["Dhiraagu"]],"mv-20-30":["4G",["Dhiraagu"]],"mw-1-7":["4G",["Airtel"]],"mw-2-15":["4G",["Airtel"]],"mw-3-15":["4G",["Airtel"]],"mw-3-30":["4G",["Airtel"]],"mw-5-30":["4G",["Airtel"]],"mw-10-30":["4G",["Airtel"]],"mw-20-30":["4G",["Airtel"]],"mx-1-7":["4G/5G",["Movistar","Telcel"]],"mx-2-15":["4G/5G",["Movistar","Telcel"]],"mx-3-30":["4G/5G",["Movistar","Telcel"]],"mx-3-15":["4G/5G",["Movistar","Telcel"]],"mx-5-30":["4G/5G",["Movistar","Telcel"]],"mx-10-30":["4G/5G",["Movistar","Telcel"]],"mx-20-30":["4G/5G",["Movistar","Telcel"]],"mx-50-30":["4G/5G",["Movistar","Telcel"]],"my-1-7-nonhkip":["5G",["Maxis","CelcomDigi"]],"my-1-7":["5G",["Maxis","CelcomDigi"]],"my-1-7-myip":["5G",["U Mobile"]],"my-2-15":["5G",["Maxis","CelcomDigi"]],"my-3-15-myip":["5G",["U Mobile"]],"my-3-30-myip":["5G",["U Mobile"]],"my-3-15":["5G",["Maxis","CelcomDigi"]],"my-3-30":["5G",["Maxis","CelcomDigi"]],"my-3-15-nonhkip":["5G",["Maxis","CelcomDigi"]],"my-3-30-nonhkip":["5G",["Maxis","CelcomDigi"]],"my-5-30-myip":["5G",["U Mobile"]],"my-5-30":["5G",["Maxis","CelcomDigi"]],"my-5-30-nonhkip":["5G",["Maxis","CelcomDigi"]],"my-10-30-myip":["5G",["U Mobile"]],"my-10-30":["5G",["Maxis","CelcomDigi"]],"my-10-30-nonhkip":["5G",["Maxis","CelcomDigi"]],"my-20-30-myip":["5G",["U Mobile"]],"my-20-30-nonhkip":["5G",["Maxis","CelcomDigi"]],"my-20-30":["5G",["Maxis","CelcomDigi"]],"my-50-180":["5G",["Maxis","CelcomDigi"]],"my-50-30":["5G",["Maxis","CelcomDigi"]],"mz-1-7":["4G",["Vodafone"]],"mz-2-15":["4G",["Vodafone"]],"mz-3-15":["4G",["Vodafone"]],"mz-3-30":["4G",["Vodafone"]],"mz-5-30":["4G",["Vodafone"]],"mz-10-30":["4G",["Vodafone"]],"mz-20-30":["4G",["Vodafone"]],"nc-1-7":["5G",["Mobilis"]],"nc-2-15":["5G",["Mobilis"]],"nc-3-30":["5G",["Mobilis"]],"nc-3-15":["5G",["Mobilis"]],"nc-5-30":["5G",["Mobilis"]],"nc-10-30":["5G",["Mobilis"]],"nc-20-30":["5G",["Mobilis"]],"ne-1-7":["4G",["Airtel"]],"ne-2-15":["4G",["Airtel"]],"ne-3-15":["4G",["Airtel"]],"ne-3-30":["4G",["Airtel"]],"ne-5-30":["4G",["Airtel"]],"ne-10-30":["4G",["Airtel"]],"ne-20-30":["4G",["Airtel"]],"ng-1-7":["4G",["Glo"]],"ng-2-15":["4G",["Glo"]],"ng-3-30":["4G",["Glo"]],"ng-3-15":["4G",["Glo"]],"ng-5-30":["4G",["Glo"]],"ng-10-30":["4G",["Glo"]],"ng-20-30":["4G",["Glo"]],"ni-1-7":["4G",["Claro"]],"ni-2-15":["4G",["Claro"]],"ni-3-30":["4G",["Claro"]],"ni-3-15":["4G",["Claro"]],"ni-5-30":["4G",["Claro"]],"ni-10-30":["4G",["Claro"]],"ni-20-30":["4G",["Claro"]],"nl-1-7":["5G",["KPN","Vodafone"]],"nl-2-15":["5G",["KPN","Vodafone"]],"nl-3-30":["5G",["KPN","Vodafone"]],"nl-3-15":["5G",["KPN","Vodafone"]],"nl-5-30":["5G",["KPN","Vodafone"]],"nl-10-30":["5G",["KPN","Vodafone"]],"nl-20-30":["5G",["KPN","Vodafone"]],"nl-50-180":["5G",["KPN","Vodafone"]],"nl-50-30":["5G",["KPN","Vodafone"]],"no-1-7":["5G",["Telia","Telenor"]],"no-2-15":["5G",["Telia","Telenor"]],"no-3-15":["5G",["Telia","Telenor"]],"no-3-30":["5G",["Telia","Telenor"]],"no-5-30":["5G",["Telia","Telenor"]],"no-10-30":["5G",["Telia","Telenor"]],"no-20-30":["5G",["Telia","Telenor"]],"no-50-180":["5G",["Telia","Telenor"]],"np-1-7":["4G",["Ncell","NT Mobile"]],"np-2-15":["4G",["Ncell","NT Mobile"]],"np-3-15":["4G",["Ncell","NT Mobile"]],"np-3-30":["4G",["Ncell","NT Mobile"]],"np-5-30":["4G",["Ncell","NT Mobile"]],"np-10-30":["4G",["Ncell","NT Mobile"]],"np-20-30":["4G",["Ncell","NT Mobile"]],"nr-1-7":["4G",["Digicel"]],"nr-2-15":["4G",["Digicel"]],"nr-3-15":["4G",["Digicel"]],"nr-3-30":["4G",["Digicel"]],"nr-5-30":["4G",["Digicel"]],"nr-10-30":["4G",["Digicel"]],"nr-20-30":["4G",["Digicel"]],"nz-1-7":["5G",["One NZ"]],"nz-2-15":["5G",["One NZ"]],"nz-3-30":["5G",["One NZ"]],"nz-3-15":["5G",["One NZ"]],"nz-5-30":["5G",["One NZ"]],"nz-10-30":["5G",["One NZ"]],"nz-20-30":["5G",["One NZ"]],"nz-50-180":["5G",["One NZ"]],"om-1-7":["5G",["Omantel"]],"om-2-15":["5G",["Omantel"]],"om-3-30":["5G",["Omantel"]],"om-3-15":["5G",["Omantel"]],"om-5-30":["5G",["Omantel"]],"om-10-30":["5G",["Omantel"]],"om-20-30":["5G",["Omantel"]],"om-50-30":["5G",["Omantel"]],"pa-1-7":["4G",["TIGO(Movistar)"]],"pa-2-15":["4G",["TIGO(Movistar)"]],"pa-3-30":["4G",["TIGO(Movistar)"]],"pa-3-15":["4G",["TIGO(Movistar)"]],"pa-5-30":["4G",["TIGO(Movistar)"]],"pa-10-30":["4G",["TIGO(Movistar)"]],"pa-20-30":["4G",["TIGO(Movistar)"]],"pe-1-7":["5G",["Claro","Movistar"]],"pe-2-15":["5G",["Claro","Movistar"]],"pe-3-15":["5G",["Claro","Movistar"]],"pe-3-30":["5G",["Claro","Movistar"]],"pe-5-30":["5G",["Claro","Movistar"]],"pe-10-30":["5G",["Claro","Movistar"]],"pe-20-30":["5G",["Claro","Movistar"]],"pe-50-30":["5G",["Claro","Movistar"]],"pf-1-7":["5G",["Vini"]],"pf-2-15":["5G",["Vini"]],"pf-3-30":["5G",["Vini"]],"pf-3-15":["5G",["Vini"]],"pf-5-30":["5G",["Vini"]],"pf-10-30":["5G",["Vini"]],"pf-20-30":["5G",["Vini"]],"pg-1-7":["4G",["Digicel"]],"pg-2-15":["4G",["Digicel"]],"pg-3-30":["4G",["Digicel"]],"pg-3-15":["4G",["Digicel"]],"pg-5-30":["4G",["Digicel"]],"pg-10-30":["4G",["Digicel"]],"pg-20-30":["4G",["Digicel"]],"ph-1-7":["5G",["SMART","Globe"]],"ph-2-15":["5G",["SMART","Globe"]],"ph-3-15":["5G",["SMART","Globe"]],"ph-3-30":["5G",["SMART","Globe"]],"ph-5-30":["5G",["SMART","Globe"]],"ph-10-30":["5G",["SMART","Globe"]],"ph-20-30":["5G",["SMART","Globe"]],"ph-50-30":["5G",["SMART","Globe"]],"ph-50-180":["5G",["SMART","Globe"]],"pk-1-7":["4G",["Jazz"]],"pk-2-15":["4G",["Jazz"]],"pk-3-15":["4G",["Jazz"]],"pk-3-30":["4G",["Jazz"]],"pk-5-30":["4G",["Jazz"]],"pk-10-30":["4G",["Jazz"]],"pk-20-30":["4G",["Jazz"]],"pl-1-7":["4G/5G",["Play","Orange"]],"pl-2-15":["4G/5G",["Play","Orange"]],"pl-3-15":["4G/5G",["Play","Orange"]],"pl-3-30":["4G/5G",["Play","Orange"]],"pl-5-30":["4G/5G",["Play","Orange"]],"pl-10-30":["4G/5G",["Play","Orange"]],"pl-20-30":["4G/5G",["Play","Orange"]],"pl-50-180":["4G/5G",["Play","Orange"]],"pr-1-7":["5G",["Claro"]],"pr-2-15":["5G",["Claro"]],"pr-3-15":["5G",["Claro"]],"pr-3-30":["5G",["Claro"]],"pr-5-30":["5G",["Claro"]],"pt-1-7":["5G",["Vodafone","NOS"]],"pt-2-15":["5G",["Vodafone","NOS"]],"pt-3-30":["5G",["Vodafone","NOS"]],"pt-3-15":["5G",["Vodafone","NOS"]],"pt-5-30":["5G",["Vodafone","NOS"]],"pt-10-30":["5G",["Vodafone","NOS"]],"pt-20-30":["5G",["Vodafone","NOS"]],"pt-50-30":["5G",["Vodafone","NOS"]],"py-1-7":["3G",["Claro"]],"py-2-15":["3G",["Claro"]],"py-3-30":["3G",["Claro"]],"py-3-15":["3G",["Claro"]],"py-5-30":["3G",["Claro"]],"py-10-30":["3G",["Claro"]],"py-20-30":["3G",["Claro"]],"qa-1-7":["5G",["ooredoo"]],"qa-2-15":["5G",["ooredoo"]],"qa-3-30":["5G",["ooredoo"]],"qa-3-15":["5G",["ooredoo"]],"qa-5-30":["5G",["ooredoo"]],"qa-10-30":["5G",["ooredoo"]],"qa-20-30":["5G",["ooredoo"]],"re-1-7":["5G",["Orange"]],"re-2-15":["5G",["Orange"]],"re-3-15":["5G",["Orange"]],"re-3-30":["5G",["Orange"]],"re-5-30":["5G",["Orange"]],"re-10-30":["5G",["Orange"]],"re-20-30":["5G",["Orange"]],"ro-1-7":["4G/5G",["Vodafone","Orange"]],"ro-2-15":["4G/5G",["Vodafone","Orange"]],"ro-3-30":["4G/5G",["Vodafone","Orange"]],"ro-3-15":["4G/5G",["Vodafone","Orange"]],"ro-5-30":["4G/5G",["Vodafone","Orange"]],"ro-10-30":["4G/5G",["Vodafone","Orange"]],"ro-20-30":["4G/5G",["Vodafone","Orange"]],"ro-50-180":["4G/5G",["Vodafone","Orange"]],"rs-1-7":["5G",["VIP"]],"rs-2-15":["5G",["VIP"]],"rs-3-30":["5G",["VIP"]],"rs-3-15":["5G",["VIP"]],"rs-5-30":["5G",["VIP"]],"rs-10-30":["5G",["VIP"]],"rs-20-30":["5G",["VIP"]],"ru-1-7":["4G/5G",["Tele2","Beeline"]],"ru-2-15":["4G/5G",["Tele2","Beeline"]],"ru-3-15":["4G/5G",["Tele2","Beeline"]],"ru-3-30":["4G/5G",["Tele2","Beeline"]],"ru-5-30":["4G/5G",["Tele2","Beeline"]],"ru-10-30":["4G/5G",["Tele2","Beeline"]],"ru-20-30":["4G/5G",["Tele2","Beeline"]],"ru-50-30":["4G/5G",["Tele2","Beeline"]],"rw-1-7":["4G",["Airtel"]],"rw-2-15":["4G",["Airtel"]],"rw-3-15":["4G",["Airtel"]],"rw-3-30":["4G",["Airtel"]],"rw-5-30":["4G",["Airtel"]],"rw-10-30":["4G",["Airtel"]],"rw-20-30":["4G",["Airtel"]],"sa-1-7":["5G",["STC"]],"sa-2-15":["5G",["STC"]],"sa-3-30":["5G",["STC"]],"sa-3-15":["5G",["STC"]],"sa-5-30":["5G",["STC"]],"sa-10-30":["5G",["STC"]],"sa-20-30":["5G",["STC"]],"sa-50-30":["5G",["STC"]],"sc-1-7":["4G",["Airtel"]],"sc-2-15":["4G",["Airtel"]],"sc-3-15":["4G",["Airtel"]],"sc-3-30":["4G",["Airtel"]],"sc-5-30":["4G",["Airtel"]],"sc-10-30":["4G",["Airtel"]],"sc-20-30":["4G",["Airtel"]],"sd-1-7":["4G",["Zain"]],"sd-2-15":["4G",["Zain"]],"sd-3-15":["4G",["Zain"]],"sd-5-30":["4G",["Zain"]],"se-1-7":["5G",["3","Telia"]],"se-2-15":["5G",["3","Telia"]],"se-3-15":["5G",["3","Telia"]],"se-3-30":["5G",["3","Telia"]],"se-5-30":["5G",["3","Telia"]],"se-10-30":["5G",["3","Telia"]],"se-20-30":["5G",["3","Telia"]],"sg-1-7-nonhkip":["5G",["StarHub"]],"sg-1-7":["5G",["M1"]],"sg-2-15":["5G",["M1"]],"sg-3-30-nonhkip":["5G",["StarHub"]],"sg-3-30":["5G",["M1"]],"sg-3-15":["5G",["M1"]],"sg-3-15-nonhkip":["5G",["StarHub"]],"sg-5-30-nonhkip":["5G",["StarHub"]],"sg-5-30":["5G",["M1"]],"sg-10-30-nonhkip":["5G",["StarHub"]],"sg-10-30":["5G",["M1"]],"sg-20-30":["5G",["M1"]],"sg-20-30-nonhkip":["5G",["StarHub"]],"sg-50-30":["5G",["M1"]],"si-1-7":["5G",["Telemach","Mobitel"]],"si-2-15":["5G",["Telemach","Mobitel"]],"si-3-15":["5G",["Telemach","Mobitel"]],"si-3-30":["5G",["Telemach","Mobitel"]],"si-5-30":["5G",["Telemach","Mobitel"]],"si-10-30":["5G",["Telemach","Mobitel"]],"si-20-30":["5G",["Telemach","Mobitel"]],"si-50-180":["5G",["Telemach","Mobitel"]],"sk-1-7":["5G",["Orange","O2"]],"sk-2-15":["5G",["Orange","O2"]],"sk-3-30":["5G",["Orange","O2"]],"sk-3-15":["5G",["Orange","O2"]],"sk-5-30":["5G",["Orange","O2"]],"sk-10-30":["5G",["Orange","O2"]],"sk-20-30":["5G",["Orange","O2"]],"sk-50-180":["5G",["Orange","O2"]],"sl-1-7":["4G",["Orange"]],"sl-2-15":["4G",["Orange"]],"sl-3-30":["4G",["Orange"]],"sl-3-15":["4G",["Orange"]],"sl-5-30":["4G",["Orange"]],"sl-10-30":["4G",["Orange"]],"sl-20-30":["4G",["Orange"]],"sm-1-7":["5G",["TIM","Wind","Iliad"]],"sm-2-15":["5G",["TIM","Wind","Iliad"]],"sm-3-30":["5G",["TIM","Wind","Iliad"]],"sm-3-15":["5G",["TIM","Wind","Iliad"]],"sm-5-30":["5G",["TIM","Wind","Iliad"]],"sm-10-30":["5G",["TIM","Wind","Iliad"]],"sm-20-30":["5G",["TIM","Wind","Iliad"]],"sn-1-7":["4G",["Free"]],"sn-2-15":["4G",["Free"]],"sn-3-15":["4G",["Free"]],"sn-3-30":["4G",["Free"]],"sn-5-30":["4G",["Free"]],"sn-10-30":["4G",["Free"]],"sn-20-30":["4G",["Free"]],"sr-1-7":["4G",["Digicel"]],"sr-2-15":["4G",["Digicel"]],"sr-3-15":["4G",["Digicel"]],"sr-3-30":["4G",["Digicel"]],"sr-5-30":["4G",["Digicel"]],"sr-10-30":["4G",["Digicel"]],"sr-20-30":["4G",["Digicel"]],"ss-1-7":["4G",["MTN"]],"ss-2-15":["4G",["MTN"]],"ss-3-30":["4G",["MTN"]],"ss-3-15":["4G",["MTN"]],"ss-5-30":["4G",["MTN"]],"ss-10-30":["4G",["MTN"]],"ss-20-30":["4G",["MTN"]],"sv-1-7":["4G",["movistar","Claro"]],"sv-2-15":["4G",["movistar","Claro"]],"sv-3-15":["4G",["movistar","Claro"]],"sv-3-30":["4G",["movistar","Claro"]],"sv-5-30":["4G",["movistar","Claro"]],"sz-1-7":["4G",["Swazi MTN"]],"sz-2-15":["4G",["Swazi MTN"]],"sz-3-15":["4G",["Swazi MTN"]],"sz-3-30":["4G",["Swazi MTN"]],"sz-5-30":["4G",["Swazi MTN"]],"sz-10-30":["4G",["Swazi MTN"]],"sz-20-30":["4G",["Swazi MTN"]],"tc-1-7":["4G",["FLOW"]],"tc-2-15":["4G",["FLOW"]],"tc-3-30":["4G",["FLOW"]],"tc-3-15":["4G",["FLOW"]],"tc-5-30":["4G",["FLOW"]],"tc-10-30":["4G",["FLOW"]],"tc-20-30":["4G",["FLOW"]],"td-1-7":["4G",["Airtel"]],"td-2-15":["4G",["Airtel"]],"td-3-15":["4G",["Airtel"]],"td-3-30":["4G",["Airtel"]],"td-5-30":["4G",["Airtel"]],"td-10-30":["4G",["Airtel"]],"td-20-30":["4G",["Airtel"]],"tg-1-7":["5G",["Moov"]],"tg-2-15":["5G",["Moov"]],"tg-3-30":["5G",["Moov"]],"tg-3-15":["5G",["Moov"]],"tg-5-30":["5G",["Moov"]],"tg-10-30":["5G",["Moov"]],"tg-20-30":["5G",["Moov"]],"th-1-7":["5G",["TrueMove H","DTAC"]],"th-1-7-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-2-15":["5G",["TrueMove H","DTAC"]],"th-3-30-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-3-15":["5G",["TrueMove H","DTAC"]],"th-3-15-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-3-30":["5G",["TrueMove H","DTAC"]],"th-5-30-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-5-30":["5G",["TrueMove H","DTAC"]],"th-10-30":["5G",["TrueMove H","DTAC"]],"th-10-30-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-20-30-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-20-30":["5G",["TrueMove H","DTAC"]],"th-50-180":["5G",["TrueMove H","DTAC"]],"th-50-30":["5G",["TrueMove H","DTAC"]],"th-50-30-nonhkip":["5G",["AIS","DTAC","TrueMove H"]],"th-50-10":["4G",["True Move"]],"tj-1-7":["4G/5G",["ZET","MegaFon"]],"tj-2-15":["4G/5G",["ZET","MegaFon"]],"tj-3-15":["4G/5G",["ZET","MegaFon"]],"tj-3-30":["4G/5G",["ZET","MegaFon"]],"tj-5-30":["4G/5G",["ZET","MegaFon"]],"tj-10-30":["4G/5G",["ZET","MegaFon"]],"tj-20-30":["4G/5G",["ZET","MegaFon"]],"tn-1-7":["5G",["OOREDOO TN"]],"tn-2-15":["5G",["OOREDOO TN"]],"tn-3-15":["5G",["OOREDOO TN"]],"tn-3-30":["5G",["OOREDOO TN"]],"tn-5-30":["5G",["OOREDOO TN"]],"tn-10-30":["5G",["OOREDOO TN"]],"tn-20-30":["5G",["OOREDOO TN"]],"to-1-7":["4G",["Digicel"]],"to-2-15":["4G",["Digicel"]],"to-3-30":["4G",["Digicel"]],"to-3-15":["4G",["Digicel"]],"to-5-30":["4G",["Digicel"]],"to-10-30":["4G",["Digicel"]],"to-20-30":["4G",["Digicel"]],"tr-1-7":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-1-7-premium":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-2-15":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-3-15":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-3-15-premium":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-3-30-premium":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-3-30":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-5-30":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-5-30-premium":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-10-30":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-10-30-premium":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-20-30-premium":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-20-30":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-50-180":["5G",["Vodafone","Avea/Türk Telekom"]],"tr-50-30":["5G",["Vodafone","Avea/Türk Telekom"]],"tt-1-7":["4G",["Digicel"]],"tt-2-15":["4G",["Digicel"]],"tt-3-15":["4G",["Digicel"]],"tt-3-30":["4G",["Digicel"]],"tt-5-30":["4G",["Digicel"]],"tt-10-30":["4G",["Digicel"]],"tt-20-30":["4G",["Digicel"]],"tz-1-7":["4G",["tiGO"]],"tz-2-15":["4G",["tiGO"]],"tz-3-15":["4G",["tiGO"]],"tz-5-30":["4G",["tiGO"]],"tz-10-30":["4G",["tiGO"]],"tz-20-30":["4G",["tiGO"]],"ua-1-7":["4G",["Vodafone","Kyivstar","lifecell"]],"ua-2-15":["4G",["Vodafone","Kyivstar","lifecell"]],"ua-3-30":["4G",["Vodafone","Kyivstar","lifecell"]],"ua-3-15":["4G",["Vodafone","Kyivstar","lifecell"]],"ua-5-30":["4G",["Vodafone","Kyivstar","lifecell"]],"ua-10-30":["4G",["Vodafone","Kyivstar","lifecell"]],"ua-20-30":["4G",["Vodafone","Kyivstar","lifecell"]],"ug-1-7":["5G",["Airtel"]],"ug-2-15":["5G",["Airtel"]],"ug-3-15":["5G",["Airtel"]],"ug-3-30":["5G",["Airtel"]],"ug-5-30":["5G",["Airtel"]],"ug-10-30":["5G",["Airtel"]],"ug-20-30":["5G",["Airtel"]],"us-1-7":["5G",["Verizon","AT&T"]],"us-1-7-usip":["5G",["Verizon","AT&T"]],"us-2-15":["5G",["Verizon","AT&T"]],"us-3-15":["5G",["Verizon","AT&T"]],"us-3-30":["5G",["Verizon","AT&T"]],"us-3-15-usip":["5G",["Verizon","AT&T"]],"us-3-30-usip":["5G",["Verizon","AT&T"]],"us-5-30-usip":["5G",["Verizon","AT&T"]],"us-5-30":["5G",["Verizon","AT&T"]],"us-10-30-usip":["5G",["Verizon","AT&T"]],"us-10-30":["5G",["Verizon","AT&T"]],"us-15-30":["5G",["Verizon","AT&T"]],"us-20-90":["5G",["Verizon","AT&T"]],"us-20-30-usip":["5G",["Verizon","AT&T"]],"us-20-30":["5G",["Verizon","AT&T"]],"us-50-180":["5G",["Verizon","AT&T"]],"us-50-30":["5G",["Verizon","AT&T"]],"us-50-30-usip":["5G",["Verizon","AT&T"]],"us-100-10-usip-fifa":["5G",["Verizon","AT&T"]],"uy-1-7":["4G/5G",["Movistar","Claro"]],"uy-2-15":["4G/5G",["Movistar","Claro"]],"uy-3-30":["4G/5G",["Movistar","Claro"]],"uy-3-15":["4G/5G",["Movistar","Claro"]],"uy-5-30":["4G/5G",["Movistar","Claro"]],"uy-10-30":["4G/5G",["Movistar","Claro"]],"uy-20-30":["4G/5G",["Movistar","Claro"]],"uz-1-7":["5G",["Beeline"]],"uz-2-15":["5G",["Beeline"]],"uz-3-30":["5G",["Beeline"]],"uz-3-15":["5G",["Beeline"]],"uz-5-30":["5G",["Beeline"]],"uz-10-30":["5G",["Beeline"]],"uz-20-30":["5G",["Beeline"]],"va-1-7":["5G",["TIM","Wind","Iliad","Vodafone"]],"va-2-15":["5G",["TIM","Wind","Iliad","Vodafone"]],"va-3-30":["5G",["TIM","Wind","Iliad","Vodafone"]],"va-3-15":["5G",["TIM","Wind","Iliad","Vodafone"]],"va-5-30":["5G",["TIM","Wind","Iliad","Vodafone"]],"va-10-30":["5G",["TIM","Wind","Iliad","Vodafone"]],"va-20-30":["5G",["TIM","Wind","Iliad","Vodafone"]],"vc-1-7":["4G",["FLOW"]],"vc-3-15":["4G",["FLOW"]],"vc-3-30":["4G",["FLOW"]],"vc-5-30":["4G",["FLOW"]],"vc-10-30":["4G",["FLOW"]],"vc-20-30":["4G",["FLOW"]],"ve-1-7":["4G",["Digitel"]],"ve-2-15":["4G",["Digitel"]],"ve-3-30":["4G",["Digitel"]],"ve-3-15":["4G",["Digitel"]],"ve-5-30":["4G",["Digitel"]],"ve-10-30":["4G",["Digitel"]],"ve-20-30":["4G",["Digitel"]],"vg-1-7":["4G",["FLOW"]],"vg-2-15":["4G",["FLOW"]],"vg-3-15":["4G",["FLOW"]],"vg-3-30":["4G",["FLOW"]],"vg-5-30":["4G",["FLOW"]],"vg-10-30":["4G",["FLOW"]],"vg-20-30":["4G",["FLOW"]],"vn-1-7":["5G",["Viettel Mobile","Vinaphone"]],"vn-1-7-nonhkip":["5G",["Viettel Mobile","Vinaphone","MobiFone"]],"vn-2-15":["5G",["Viettel Mobile","Vinaphone"]],"vn-3-30-vnip":["4G",["Vinaphone"]],"vn-3-30-nonhkip":["5G",["Viettel Mobile","Vinaphone","MobiFone"]],"vn-3-15":["5G",["Viettel Mobile","Vinaphone"]],"vn-3-30":["5G",["Viettel Mobile","Vinaphone"]],"vn-3-15-nonhkip":["5G",["Viettel Mobile","Vinaphone","MobiFone"]],"vn-3-15-vnip":["4G",["Vinaphone"]],"vn-5-30":["5G",["Viettel Mobile","Vinaphone"]],"vn-5-30-vnip":["4G",["Vinaphone"]],"vn-5-30-nonhkip":["5G",["Viettel Mobile","Vinaphone","MobiFone"]],"vn-10-30-vnip":["4G",["Vinaphone"]],"vn-10-30-nonhkip":["5G",["Viettel Mobile","Vinaphone","MobiFone"]],"vn-10-30":["5G",["Viettel Mobile","Vinaphone"]],"vn-20-30-nonhkip":["5G",["Viettel Mobile","Vinaphone","MobiFone"]],"vn-20-30-vnip":["4G",["Vinaphone"]],"vn-20-30":["5G",["Viettel Mobile","Vinaphone"]],"vn-50-180":["5G",["Viettel Mobile","Vinaphone"]],"vu-1-7":["4G",["Digicel"]],"vu-2-15":["4G",["Digicel"]],"vu-3-15":["4G",["Digicel"]],"vu-3-30":["4G",["Digicel"]],"vu-5-30":["4G",["Digicel"]],"vu-10-30":["4G",["Digicel"]],"vu-20-30":["4G",["Digicel"]],"xk-1-7":["4G",["Vala"]],"xk-2-15":["4G",["Vala"]],"xk-3-30":["4G",["Vala"]],"xk-3-15":["4G",["Vala"]],"xk-5-30":["4G",["Vala"]],"xk-10-30":["4G",["Vala"]],"xk-20-30":["4G",["Vala"]],"ws-1-7":["4G",["Digicel"]],"ws-2-15":["4G",["Digicel"]],"ws-3-15":["4G",["Digicel"]],"ws-3-30":["4G",["Digicel"]],"ws-5-30":["4G",["Digicel"]],"ws-10-30":["4G",["Digicel"]],"ws-20-30":["4G",["Digicel"]],"ye-1-7":["4G",["MTN"]],"ye-2-15":["4G",["MTN"]],"ye-3-15":["4G",["MTN"]],"ye-3-30":["4G",["MTN"]],"ye-5-30":["4G",["MTN"]],"ye-10-30":["4G",["MTN"]],"ye-20-30":["4G",["MTN"]],"yt-1-7":["5G",["Orange"]],"yt-2-15":["5G",["Orange"]],"yt-3-15":["5G",["Orange"]],"yt-3-30":["5G",["Orange"]],"yt-5-30":["5G",["Orange"]],"yt-10-30":["5G",["Orange"]],"yt-20-30":["5G",["Orange"]],"zm-1-7":["4G",["Airtel"]],"zm-2-15":["4G",["Airtel"]],"zm-3-15":["4G",["Airtel"]],"zm-3-30":["4G",["Airtel"]],"zm-5-30":["4G",["Airtel"]],"zm-10-30":["4G",["Airtel"]],"zm-20-30":["4G",["Airtel"]],"za-1-7":["3G/4G/5G",["Cell C","Telkom","Vodacom"]],"za-2-15":["3G/4G/5G",["Cell C","Telkom","Vodacom"]],"za-3-30":["3G/4G/5G",["Cell C","Telkom","Vodacom"]],"za-3-15":["3G/4G/5G",["Cell C","Telkom","Vodacom"]],"za-5-30":["3G/4G/5G",["Cell C","Telkom","Vodacom"]],"za-10-30":["3G/4G/5G",["Cell C","Telkom","Vodacom"]],"za-20-30":["3G/4G/5G",["Cell C","Telkom","Vodacom"]]};
+function carrierDetails(t){
+    const block=element('div',undefined,'network-info');
+    const saved=carrierTable[t.id];
+    const net=t.network||{};
+    const operators=Array.isArray(net.operators)?net.operators:saved?.[1];
+    const speed=net.speed||saved?.[0];
+    const hotspot=[net.supports_hotspot,net.hotspot,net.tethering,t.supports_hotspot,saved?.[2]].find(v=>typeof v==='boolean');
+    const line=(name,value)=>{
+        const p=element('div');
+        p.append(element('span',name),element('strong',value));block.append(p);
+    };
+    if(operators?.length)line(simText('Операторы','Operators'),operators.join(' · '));
+    if(speed)line(simText('Сеть','Network'),speed);
+    line(simText('Раздача интернета','Hotspot'),hotspot===true?simText('Доступна','Supported'):hotspot===false?simText('Недоступна','Unavailable'):simText('Нет подтверждения','Not confirmed'));
+    if(hotspot===undefined){
+        const ask=element('button',simText('Узнать о раздаче в поддержке →','Ask support about hotspot →'));
+        ask.type='button';
+        ask.onclick=()=>{
+            document.querySelector('nav [data-tab="help"]').click();
+            const p=element('p',simText('Для обращения укажите тариф ','Include this plan in your message ')+t.id,'note');
+            $('otherText').prepend(p);
+        };
+        block.append(ask);
+    }
+    return block;
+}
+const watchKey=bellKey+':watch-v1';
+let watch={prices:{},active:[],events:[]};
+try{
+    const x=JSON.parse(localStorage.getItem(watchKey));
+    if(x&&x.prices&&Array.isArray(x.events)&&Array.isArray(x.active))watch=x;
+}catch{}
+function saveWatch(){
+    watch.events=watch.events.slice(0,60);
+    try{localStorage.setItem(watchKey,JSON.stringify(watch))}catch{}
+}
+function watchAlerts(){
+    return watch.events.map(n=>n.order?
+        {...n,category:'orders',icon:'✅',title:simText('eSIM активирована','eSIM activated'),text:n.country+' · '+simText('Заказ №','Order #')+n.order}:
+        {...n,category:'offers',icon:'↘',title:simText('Цена снизилась','Price dropped'),
+         text:[localizedCountry(n.code,n.code),localizedData(n.data),n.days+simText(' дн.',' days'),n.variant,money(n.old)+' → '+money(n.price)].filter(Boolean).join(' · ')});
+}
+function trackPrices(){
+    if(!catalogReady)return;
+    const prices=Object.create(null),drops=new Map();
+    for(const t of tariffs){
+        if(!favorites.has(t.country_code))continue;
+        const key=JSON.stringify([t.country_code,t.id,t.data,t.days,t.variant||'']);
+        const prior=watch.prices[key];
+        prices[key]=t.price;
+        if(!(prior>t.price))continue;
+        const entry=drops.get(t.country_code);
+        if(!entry||entry.old-entry.price<prior-t.price)drops.set(t.country_code,{
+            id:'drop:'+t.id+':'+Date.now(),code:t.country_code,plan:t.id,data:t.data,days:t.days,variant:t.variant,old:prior,price:t.price
+        });
+    }
+    watch.prices=prices;
+    watch.events=watch.events.filter(n=>n.order||favorites.has(n.code));
+    watch.events.unshift(...drops.values());
+    saveWatch();rerenderUsageAlerts();
+}
+let homePlans=[],homeBusy=false,homeTime=0;
+function renderActive(){
+    const root=$('activeCards'),fragment=document.createDocumentFragment();
+    let changed=false;
+    for(const it of homePlans){
+        const id=String(it.order_id),entry=simCache.get(id);
+        if(!entry||Date.now()-entry.time>300000)continue;
+        const u=entry.data;
+        if(simInfo(u).state!=='active')continue;
+        const t=it.tariff||{},country=localizedCountry(null,t.country)||'eSIM';
+        if(!watch.active.includes(id)){
+            watch.active.push(id);
+            watch.events.unshift({id:'activated:'+id,order:it.order_id,country});
+            changed=true;
+        }
+        const b=element('button',undefined,'live-plan');
+        b.type='button';
+        b.append(element('small','● '+simText('Активная eSIM','Active eSIM')+' · №'+id),element('strong',country+(t.data?' · '+localizedData(t.data):'')));
+        const gb=v=>v>0&&v<10737418?'< 0.01':(v/1073741824).toLocaleString(appLanguage,{maximumFractionDigits:2});
+        if(Number.isFinite(u.remaining_bytes)&&u.remaining_bytes>=0&&u.total_bytes!==0)
+            b.append(element('span',simText('Осталось ','Remaining ')+gb(u.remaining_bytes)+(u.total_bytes>0?simText(' из ',' of ')+gb(u.total_bytes):'')+simText(' ГБ',' GB')));
+        if(Number.isFinite(u.used_percent)){
+            const p=element('progress');p.max=100;p.value=u.used_percent;
+            p.setAttribute('aria-label',simText('Использовано','Used'));
+            b.append(p,element('span',simText('Использовано ','Used ')+u.used_percent+'%'));
+        }
+        if(Number.isFinite(Date.parse(u.expires_at)))b.append(element('span',simText('До ','Until ')+new Date(u.expires_at).toLocaleString(appLanguage,{dateStyle:'medium',timeStyle:'short'})));
+        b.append(element('b',simText('Управление eSIM →','Manage eSIM →')));
+        b.onclick=()=>window.renderOrder(it.order_id);
+        fragment.append(b);
+    }
+    if(changed)saveWatch();
+    if(root.innerHTML!==Array.from(fragment.children).map(x=>x.outerHTML).join(''))root.replaceChildren(fragment);
+    root.hidden=!root.childElementCount;
+}
+async function refreshActive(){
+    if(homeBusy||document.hidden||(!tg?.initData&&!window.__mockApi))return;
+    homeBusy=true;
+    try{
+        const r=await api('/my-esims');
+        if(!Array.isArray(r.items))throw Error();
+        homePlans=r.items.filter(i=>i.status==='issued').map(i=>({order_id:i.order_id,tariff:i.tariff}));
+        const candidates=homePlans.filter(i=>!['expired','revoked','cancelled'].includes(simCache.get(String(i.order_id))?.data.profile_status));
+        candidates.sort((a,b)=>(simCache.get(String(a.order_id))?.time||0)-(simCache.get(String(b.order_id))?.time||0));
+        renderActive();
+        await Promise.allSettled(candidates.slice(0,10).map(i=>simFetch(i.order_id)));
+    }catch(e){if([401,403].includes(e.status)){homePlans=[];simCache.clear()}}
+    finally{homeBusy=false;rerenderUsageAlerts()}
+}
+function watchTick(){
+    if(document.hidden)return;
+    refreshActive();
+    if(favorites.size&&Date.now()-homeTime>=300000&&$('detail').hidden)loadCatalog();
+}
+document.addEventListener('DOMContentLoaded',()=>{refreshActive();setInterval(watchTick,90000)});
+document.addEventListener('visibilitychange',watchTick);
+
 const bellText=(ru,en)=>appLanguage==='en'?en:ru;
 function bellItems(items){
     const labels={
@@ -3093,7 +3231,7 @@ async function refreshBell(){
     try{
         const data=await api('/my-notifications');
         baseBell=[...(data.extras||[]).map(x=>({...x,category:x.kind==='offers'?'offers':'system',icon:x.kind==='gift'?'🎁':x.kind==='offers'?'🏷':'ℹ️',title:x.title||simText('Вам подарили eSIM','You received a gift'),text:x.body})),...bellItems(data.items)];
-        appNotifications=[...simAlerts(baseBell),...baseBell];
+        appNotifications=[...watchAlerts(),...simAlerts(baseBell),...baseBell];
         const generation=++bellGeneration;
         const plans=baseBell.filter(n=>n.kind==='issued'&&!['expired','cancelled','revoked'].includes(simCache.get(String(n.order))?.data.profile_status));
         plans.sort((a,b)=>(simCache.get(String(a.order))?.time||0)-(simCache.get(String(b.order))?.time||0));
@@ -3245,6 +3383,16 @@ function renderNotifications(){
         card.onclick=()=>{
             readNotifications.add(n.id);
             saveNotificationState();
+            if(n.plan){
+                const c=countries.find(c=>c.code===n.code);
+                if(c&&countryTariffs(c.code).some(p=>p.id===n.plan)){
+                    openCountry(c);
+                    const match=[...$('plans').querySelectorAll('[data-plan]')].find(e=>e.dataset.plan===String(n.plan));
+                    if(match){match.scrollIntoView({block:'center'});match.style.outline='2px solid #38bdf8'}
+                    return
+                }
+                alert(simText('Тариф сейчас недоступен','This plan is currently unavailable'));renderNotifications();return
+            }
             if(n.order){window.renderOrder(n.order);return}
             if(n.kind==='gift'){Club.gifts().catch(e=>alert(e.message));return}
             if(!n.ticket){renderNotifications();return}
@@ -3539,7 +3687,7 @@ function renderSmartFinder(){
                 ),
                 element('div',
                     money(t.price),'tariff-price'
-                ),...simUnit(t)
+                ),...simUnit(t),carrierDetails(t)
             );
 
             const button=element(
@@ -3553,7 +3701,7 @@ function renderSmartFinder(){
             card.append(
                 button,
                 element('small',
-                    tr('Оплата картой через Т-Банк'),
+                    simText('Установка по QR-коду','Install with a QR code'),
                     'tariff-note'
                 )
             );
@@ -3585,6 +3733,7 @@ function initSmartFinder(){
     );
 
     button.id='smartFinderButton';
+    button.disabled=!countries.length;
     button.type='button';
     button.onclick=()=>renderSmartFinder();
 
@@ -3761,14 +3910,39 @@ function renderCompatibility(returnTo){
         picture,brandLabel,modelLabel,check
     );
 
-    root.append(
-        back,card,result,
-        element('small',tr(
-            'Автоматическая проверка устройства недоступна.'
-        ))
-    );
-
+    const hint=element('small',simText('Выберите модель телефона для проверки.','Choose your phone model to check compatibility.'));
+    root.append(back,card,hint,result);
     updateModels();
+    let changed=false;
+    for(const input of [brand,model,check])input.addEventListener(input===check?'click':'change',()=>{
+        changed=true;
+        hint.hidden=true;
+    });
+    async function suggestDevice(){
+        let reported='';
+        try{
+            const info=await navigator.userAgentData?.getHighEntropyValues?.(['model']);
+            reported=info?.model?.trim()||'';
+        }catch{}
+        if(changed||!card.isConnected)return;
+        const ua=navigator.userAgent||'';
+        const raw=reported||ua.match(/(?:^|;\s*)((?:Pixel|Galaxy) [^;()]+?)(?: Build\/|;|\))/i)?.[1]||'';
+        const key=raw.replace(/^(Samsung|Google|Apple)\s+/i,'').trim().toLowerCase();
+        for(const [maker,choices] of Object.entries(models)){
+            const match=choices.find(v=>v.toLowerCase()===key);
+            if(!match)continue;
+            brand.value=maker;updateModels();model.value=match;
+            hint.textContent=simText('Определена модель: ','Detected model: ')+match;
+            check.onclick();
+            return;
+        }
+        const maker=/iPhone/i.test(ua+' '+raw)?'Apple':/Samsung|SM-[A-Z0-9]+/i.test(raw+' '+ua)?'Samsung':/Pixel/i.test(raw+' '+ua)?'Google':'';
+        if(maker){
+            brand.value=maker;updateModels();
+            hint.textContent=simText('Выберите точную модель ','Select your exact ')+maker+simText(' для проверки.',' model.');
+        }
+    }
+    suggestDevice();
     show('other');
 }
 
@@ -3928,7 +4102,7 @@ document.querySelectorAll('nav button').forEach(x=>
 x.classList.toggle('active',x===b));
 
 if(currentTab==='home'){
-show('home');
+renderActive();show('home');
 }else if(currentTab==='esim'){
 renderMyEsim();
 }else if(currentTab==='profile'){
@@ -3945,7 +4119,7 @@ loadCatalog();
 loadProfile();
 </script>
 <script src="./club.js?v=4"></script>
-<script src="./checkout.js?v=4"></script>
+<script src="./checkout.js?v=6"></script>
 <script>Club.locate(document.getElementById("search"))</script>
 </body>
 </html>
