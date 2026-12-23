@@ -30,20 +30,27 @@ button.clubBtn,#giftPanel button.clubBtn{display:block;width:100%;font:600 14px/
 .club a{color:inherit;text-decoration:underline}.club details>summary{cursor:pointer;padding:7px 0}
 .clubRow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #91a5bd26;padding:9px 0}
 `);document.head.append(style);
-let summary,page=0;
-const panel=el('details',null,'club'),area=el('div');
-panel.append(el('summary','Управление продажами и акциями'),area);
-document.getElementById('dashboard').prepend(panel);
-panel.ontoggle=()=>{if(panel.open)load().catch(e=>area.textContent=e.message)};
-async function load(){
- const s=await call('admin/summary?page='+page);summary=s;
+let page=0;
+const pending=new WeakMap();
+function open(tab){
+ const area=document.getElementById('area-'+tab);
+ const load=async()=>{
+ const token={};pending.set(area,token);
+ if(!area.children.length)area.textContent='Загрузка…';
+ let s;
+ try{s=await call('admin/summary?page='+(tab==='sales'?page:0))}
+ catch(e){if(pending.get(area)===token){area.textContent=e.message;button(area,'Повторить',load)}return}
+ if(pending.get(area)!==token)return;
  area.replaceChildren();
  const control=async body=>{await call('admin/control',body);await load()};
  button(area,'Обновить',load);
- const opts=box(area,'Бонусы и уведомления');
+ if(tab==='sales'){
+ const opts=box(area,'Бонусы и порог баланса ALO');
  const rate=field(opts,'Скидка каждому за первую покупку друга, % · 0 отключает новые бонусы','number',s.settings.reward);
  const low=field(opts,'Порог ALO, ₽ · 0 отключает','number',s.settings.low/100);
  button(opts,'Сохранить',()=>control({action:'settings',pct:+rate.value,value:Math.round(+low.value*100)}));
+ }
+ if(tab==='gifts'){
  const bdays=box(area,'Дни рождения сегодня · МСК');
  if(!s.birthdays.length)add(bdays,el('small','Сегодня нет именинников'));
  for(const person of s.birthdays)button(bdays,'Подготовить подарок для '+person.uid,()=>{
@@ -51,6 +58,8 @@ async function load(){
  document.getElementById('greeting').value='С днём рождения! Желаем ярких путешествий вместе с eSIMur!';
  document.querySelector('#giftLaunch').click();
  });
+ }
+ if(tab==='promo'){
  const promos=box(area,'Промокоды');
  const key=field(promos,'Код · A–Z, цифры, дефис, подчёркивание');
  const pct=field(promos,'Скидка, %','number','10');
@@ -61,10 +70,14 @@ async function load(){
  add(promos,el('small',p.code+' · −'+p.pct+'% · занято '+p.reserved+'/'+p.cap+(p.until_ts?' · до '+new Date(p.until_ts*1000).toLocaleDateString('ru') : '')));
  button(promos,p.enabled?'Отключить':'Включить',()=>control({action:'toggle',code:p.code}))
  }
+ }
+ if(tab==='news'){
  const news=box(area,'Публикации в колокольчике');
  const title=field(news,'Заголовок'),body=field(news,'Сообщение'),kind=field(news,'Акция','checkbox');
  button(news,'Опубликовать для всех',async()=>{if(confirm('Опубликовать сообщение в мини-приложении?'))await control({action:'publish',title:title.value,body:body.value,kind:kind.checked?'offers':'system'})});
  for(const n of s.posts)button(news,'Снять публикацию · '+n.title,()=>control({action:'hide',value:n.id}));
+ }
+ if(tab==='sales'){
  const stats=box(area,'Продажи по странам');
  add(stats,el('small','Подтверждённые платежи без возвращённых заказов. Частичные возвраты не включены.'));
  for(const n of s.countries)add(stats,el('p',n.country+' · '+n.qty+' шт. · '+rub(n.total)));
@@ -81,6 +94,9 @@ async function load(){
  }
  if(page)button(orders,'Назад',()=>{page--;return load()});
  if(s.orders.length===50)button(orders,'Следующие 50',()=>{page++;return load()});
+}
+ };
+ load().catch(e=>area.textContent=e.message);
 }
 function fields(){
  const b=box(document.getElementById('giftCreate').parentElement,'Получатель');
@@ -129,5 +145,5 @@ async function draft(id){
  if(target||greeting)await call('admin/draft',{gid:id,target:Number(target),greeting});
 }
 fields();
-return {giftTools,giftData,draft};
+return {open,giftTools,giftData,draft};
 })();

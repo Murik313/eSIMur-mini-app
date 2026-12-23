@@ -260,7 +260,7 @@ main{
     width:100%;
     max-width:640px;
     display:grid;
-   grid-template-columns:repeat(6,minmax(0,1fr));
+   grid-template-columns:repeat(5,minmax(0,1fr));
     background:#101b2c;
     border-top:1px solid #29384d;
     padding:10px 6px calc(10px + env(safe-area-inset-bottom));
@@ -335,7 +335,18 @@ main{
 <link rel="stylesheet" href="./care.css">
 <script src="./care-attachments.js"></script>
 <script src="./care-admin.js"></script>
-</head>
+<style>
+#tab-overview .card{padding:12px;min-height:0}#tab-overview .number{font-size:clamp(18px,5vw,25px);overflow-wrap:anywhere}#tab-overview .card p{margin:5px 0}#tab-overview .grid{gap:8px}
+.hero{padding:9px 14px;margin:8px 0;border-radius:14px}.hero h2,.hero small{display:none}.hero p{margin:0;font-size:13px}
+.header{margin-bottom:8px}.header h1{font-size:23px}
+.menu button,#giftLaunch{width:100%;margin:0 0 10px;padding:15px;text-align:left;border-radius:16px;font:600 16px system-ui}
+.menu button{background:#122238;color:#eef6ff;border:1px solid #263d57;position:relative;padding-right:32px}
+.menu button:after{content:"›";position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#45c4ff;font-size:22px}
+.menu small{display:block;color:#a6bad1;font:13px system-ui;margin-top:5px}
+.menu svg{width:22px;height:22px;vertical-align:middle;stroke:#38bdf8;fill:none;stroke-width:1.6;margin-right:8px}
+.admin-nav{box-sizing:border-box;gap:0;grid-template-columns:1fr 1fr 1.35fr 1.1fr .8fr;padding:5px 3px calc(5px + env(safe-area-inset-bottom))}
+.admin-nav button{padding:7px 0;gap:4px;font-size:clamp(9px,2.7vw,12px);min-width:0}
+</style></head>
 
 <body>
 <main>
@@ -390,6 +401,7 @@ main{
     </div>
 </div>
 
+<h3>Последние заказы</h3><div id="recent" class="menu"></div>
 <button class="primary" id="refresh">
     ↻ Обновить данные
 </button>
@@ -594,52 +606,20 @@ main{
     <p><small>Проверка каждую минуту, пока открыт раздел. Сумма подарков рассчитана по заявкам. Фактические списания смотрите в ALO.</small></p>
 </div>
 
-</section>
-<nav class="admin-nav" id="adminNav" hidden>
-    <button class="active" data-tab="overview">
-        <svg viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="2"/>
-            <rect x="14" y="3" width="7" height="7" rx="2"/>
-            <rect x="3" y="14" width="7" height="7" rx="2"/>
-            <rect x="14" y="14" width="7" height="7" rx="2"/>
-        </svg>
-        Обзор
-    </button>
-
-    <button data-tab="analytics">
-        <svg viewBox="0 0 24 24">
-            <path d="M3 3v18h18"/>
-            <path d="M8 16v-5M13 16V7M18 16V4"/>
-        </svg>
-        Аналитика
-    </button>
-
-    <button data-tab="orders">
-        <svg viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="16" rx="3"/>
-            <path d="M3 10h18M9 5V3h6v2"/>
-        </svg>
-        Заказы
-    </button>
-
-    <button data-tab="clients">
+<div id="tab-more" class="admin-page menu" hidden><h2>Ещё</h2><button data-tab="clients">
         <svg viewBox="0 0 24 24">
             <circle cx="9" cy="8" r="3"/>
             <path d="M3 21v-3a6 6 0 0 1 12 0v3"/>
             <path d="M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5v2"/>
         </svg>
         Клиенты
-    </button>
-
-    <button data-tab="tariffs">
+    </button><button data-tab="tariffs">
     <svg viewBox="0 0 24 24">
         <rect x="2" y="5" width="20" height="14" rx="3"/>
         <path d="M2 10h20M6 15h3"/>
     </svg>
     Тарифы
-</button>
-
-<button data-tab="support">
+</button><button data-tab="support">
     <svg viewBox="0 0 24 24">
         <path d="M3 14v-3a9 9 0 0 1 18 0v3"/>
         <rect x="3" y="12" width="4" height="7" rx="2"/>
@@ -647,17 +627,35 @@ main{
         <path d="M17 19q0 3-5 3"/>
     </svg>
     Поддержка
-</button>
-
-<button data-tab="system">
+</button><button data-tab="system">
         <svg viewBox="0 0 24 24">
             <rect x="3" y="3" width="18" height="8" rx="2"/>
             <rect x="3" y="13" width="18" height="8" rx="2"/>
             <path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>
         </svg>
         Система
-    </button>
-</nav>
+    </button></div><div id="tab-manage" class="admin-page menu" hidden><h2>Управление</h2><button data-tab="gifts">🎁 Подарочные eSIM<small>Выпуск, получатели, дни рождения и история</small></button><button data-tab="sales">📈 Продажи<small>Бонусы, порог ALO и доход по заказам</small></button><button data-tab="promo">🎟️ Промокоды<small>Создание, сроки и лимиты</small></button><button data-tab="news">🔔 Уведомления<small>Публикации в мини-приложении</small></button></div><div id="tab-gifts" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Подарочные eSIM</h2><button class="primary" id="giftLaunch">Открыть выпуск и историю</button><div id="area-gifts"></div></div><div id="tab-sales" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Продажи</h2><div id="area-sales"></div></div><div id="tab-promo" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Промокоды</h2><div id="area-promo"></div></div><div id="tab-news" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Уведомления</h2><div id="area-news"></div></div></section>
+<nav class="admin-nav" id="adminNav" hidden><button class="active" data-tab="overview">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="2"/>
+            <rect x="14" y="3" width="7" height="7" rx="2"/>
+            <rect x="3" y="14" width="7" height="7" rx="2"/>
+            <rect x="14" y="14" width="7" height="7" rx="2"/>
+        </svg>
+        Обзор
+    </button><button data-tab="orders">
+        <svg viewBox="0 0 24 24">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M3 10h18M9 5V3h6v2"/>
+        </svg>
+        Заказы
+    </button><button data-tab="manage"><svg viewBox="0 0 24 24"><path d="M3 7h5m5 0h8M3 17h10m5 0h3M8 5h5v4H8zM13 15h5v4h-5z"/></svg>Управление</button><button data-tab="analytics">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 3v18h18"/>
+            <path d="M8 16v-5M13 16V7M18 16V4"/>
+        </svg>
+        Аналитика
+    </button><button data-tab="more"><svg viewBox="0 0 24 24"><path d="M4 12h2m5 0h2m5 0h2"/></svg>Ещё</button></nav>
 </main>
 
 <script>
@@ -1267,6 +1265,15 @@ card.addEventListener("keydown", event => {
         $("testOrders").textContent = stats.test_orders;
 
                 allOrders = result.orders;
+const recent=$("recent");
+recent.replaceChildren();
+if(!allOrders.length)recent.textContent="Заказов пока нет";
+for(const o of [...allOrders].sort((a,b)=>(Date.parse(b.created_at)-Date.parse(a.created_at)) || Number(b.id)-Number(a.id)).slice(0,3)){
+ const row=element("button","№"+o.id+" · "+o.country+" · "+money(o.price));
+ row.append(element("small",o.tariff+" · "+(o.status==="test"?"Тестовый заказ":o.status)));
+ row.onclick=()=>{showTab("orders");openOrderDetail(o.id)};
+ recent.append(row);
+}
         renderOrders(allOrders);
 if(!Array.isArray(userResult.users)){
     throw new Error("Некорректный список пользователей.");
@@ -1352,6 +1359,9 @@ setInterval(sysLoad,60000);
 document.addEventListener("visibilitychange",sysLoad);
 
 function showTab(tab){
+    const managed=['sales','promo','news','gifts'].includes(tab);
+    const parent=managed?'manage':['clients','tariffs','support','system'].includes(tab)?'more':tab;
+    if(managed) Club.open(tab);
     if(tab==="system")queueMicrotask(sysLoad);
     if(tab === "support") CareAdmin.load();
         closeOrderDetail();
@@ -1363,14 +1373,14 @@ function showTab(tab){
     document.querySelectorAll(".admin-nav button").forEach(button => {
         button.classList.toggle(
             "active",
-            button.dataset.tab === tab
+            button.dataset.tab === parent
         );
     });
 
     window.scrollTo(0,0);
 }
 
-document.querySelectorAll(".admin-nav button").forEach(button => {
+document.querySelectorAll("button[data-tab]").forEach(button => {
     button.addEventListener("click", () => {
         showTab(button.dataset.tab);
     });
@@ -1587,21 +1597,12 @@ padding:14px;border-radius:14px;margin:10px 0;
 const base="https://api.esimur.com/admin/gifts";
 const tg=window.Telegram?.WebApp;
 const el=id=>document.getElementById(id);
-let packages=[];
+let packages=[],opening=0;
 let requestId=null;
 
 if(!tg?.initData)return;
 
-const open=document.createElement("button");
-open.id="giftLaunch";open.textContent="🎁 Подарочные eSIM";
-open.className="primary";
-open.style.width="100%";
-open.style.margin="12px 0";
-
-const anchor=document.querySelector(".header");
-if(anchor)anchor.after(open);
-else (document.querySelector("main") || document.body).prepend(open);
-
+const open=el("giftLaunch");
 async function api(path,method="GET",body=null){
 const r=await fetch(base+path,{
 method,
@@ -1626,7 +1627,7 @@ return o;
 function money(n){return (n/100).toFixed(2)+" ₽"}
 
 function update(){
-const p=packages.find(x=>x.id===el("giftTariff").value);
+const p=packages.find(x=>String(x.id)===el("giftTariff").value);
 const qty=Number(el("giftQty").value);
 const valid=p&&Number.isInteger(qty)&&qty>=1&&qty<=1;
 
@@ -1836,11 +1837,18 @@ async function history(){
 }
 
 open.onclick=async()=>{
+const version=++opening;
+packages=[];
+for(const id of ["giftCountry","giftTariff","giftUpdated","giftStatus","giftHistory"])el(id).replaceChildren();
+el("giftTotal").textContent="—";
+el("giftPanel").scrollTop=0;
 el("giftPanel").hidden=false;
 el("giftCreate").disabled=true;
 try{
 const result=await api("/catalog");
+if(version!==opening)return;
 packages=result.data;
+if(!packages.length)el("giftStatus").textContent="Нет доступных тарифов";
 el("giftUpdated").textContent="Каталог от "+result.updated_at;
 el("giftCountry").replaceChildren();
 
@@ -1851,7 +1859,7 @@ el("giftCountry").appendChild(option(name,name));
 
 tariffs();
 await history();
-}catch(e){el("giftStatus").textContent=e.message}
+}catch(e){if(version===opening)el("giftStatus").textContent=e.message}
 };
 
 el("giftClose").onclick=()=>el("giftPanel").hidden=true;
@@ -1867,7 +1875,8 @@ el("giftCreate").onclick=async()=>{
 if(el("recipient").value.trim()&&!/^[1-9][0-9]{0,15}$/.test(el("recipient").value.trim())){el("giftStatus").textContent="Проверьте Telegram ID";return}
 if(!confirm("Сохранить заявку на выпуск?"))return;
 requestId=requestId||crypto.randomUUID();
-el("giftCreate").disabled=true;
+const fields=["giftCountry","giftTariff","recipient","greeting","giftClose","giftCreate"];
+fields.forEach(id=>el(id).disabled=true);
 try{
 const created=await api("/requests","POST",{
 request_id:requestId,
@@ -1875,17 +1884,18 @@ tariff_id:el("giftTariff").value,
 qty:Number(el("giftQty").value)
 });
 requestId=null;
-await Club.draft(created.id);
+let warning="";
+try{await Club.draft(created.id)}catch{warning="Получатель не сохранён на сервере. Проверьте его перед назначением."}
 try{sessionStorage.setItem("gift-pref-"+created.id,JSON.stringify({target:el("recipient").value,text:el("greeting").value}))}catch(e){}
 el("recipient").value="";el("greeting").value="";
-el("giftStatus").textContent="Заявка сохранена. Ожидает подтверждения.";
-await history();
+el("giftStatus").textContent="Заявка №"+created.id+" сохранена. Ожидает подтверждения. "+warning;
+try{await history()}catch{el("giftStatus").textContent+=" Обновите историю. Не создавайте повторную заявку."}
 }catch(e){el("giftStatus").textContent=e.message}
-finally{update()}
+finally{fields.forEach(id=>el(id).disabled=false);update()}
 };
 
 })();
 </script>
 <!-- /ESIMUR GIFTS -->
-<script src="./club-admin.js?v=4"></script></body>
+<script src="./club-admin.js?v=5"></script></body>
 </html>
