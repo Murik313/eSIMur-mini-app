@@ -606,7 +606,8 @@ main{
     <p><small>Проверка каждую минуту, пока открыт раздел. Сумма подарков рассчитана по заявкам. Фактические списания смотрите в ALO.</small></p>
 </div>
 
-<div id="tab-more" class="admin-page menu" hidden><h2>Ещё</h2><button data-tab="clients">
+<div class="admin-page" id="tab-contest" hidden></div>
+<div id="tab-more" class="admin-page menu" hidden><h2>Ещё</h2><button data-tab="contest">🎁 Розыгрыш</button><button data-tab="clients">
         <svg viewBox="0 0 24 24">
             <circle cx="9" cy="8" r="3"/>
             <path d="M3 21v-3a6 6 0 0 1 12 0v3"/>
@@ -902,7 +903,8 @@ async function openUserDetail(telegramId) {
         );
 
         const fields = [
-            ["Имя", user.first_name || "—"],
+            ["Имя", [user.first_name,user.last_name].filter(Boolean).join(" ") || "—"],
+            ["Последний визит (UTC)", user.last_seen_at || "—"],
             ["Username", user.username
                 ? "@" + user.username : "—"],
             ["Telegram ID", String(user.telegram_id)],
@@ -976,7 +978,7 @@ async function openUserDetail(telegramId) {
     const filtered = users.filter(user =>
         [
             user.telegram_id,
-            user.first_name,
+            user.first_name, user.last_name,
             user.username
         ].some(value =>
             String(value ?? "").toLowerCase().includes(query)
@@ -1009,13 +1011,13 @@ card.addEventListener("keydown", event => {
         const row = element("div",undefined,"row");
 
         row.append(
-            element("strong","👤 " + (user.first_name || "Пользователь")),
+            element("strong","👤 " + ([user.first_name,user.last_name].filter(Boolean).join(" ") || user.username || String(user.telegram_id))),
             element("span",user.orders_count + " заказов","price")
         );
 
         card.append(
             row,
-            element("p",user.username ? "@" + user.username : "Без username"),
+            element("p",user.username ? "@" + user.username : "Не указан"),
             element("p","Telegram ID: " + user.telegram_id),
             element("small","Регистрация: " + user.created_at)
         );
@@ -1359,8 +1361,9 @@ setInterval(sysLoad,60000);
 document.addEventListener("visibilitychange",sysLoad);
 
 function showTab(tab){
+    if(tab==="contest") window.openContest();
     const managed=['sales','promo','news','gifts'].includes(tab);
-    const parent=managed?'manage':['clients','tariffs','support','system'].includes(tab)?'more':tab;
+    const parent=managed?'manage':['contest','clients','tariffs','support','system'].includes(tab)?'more':tab;
     if(managed) Club.open(tab);
     if(tab==="system")queueMicrotask(sysLoad);
     if(tab === "support") CareAdmin.load();
@@ -1897,5 +1900,5 @@ finally{fields.forEach(id=>el(id).disabled=false);update()}
 })();
 </script>
 <!-- /ESIMUR GIFTS -->
-<script src="./club-admin.js?v=5"></script></body>
+<script src="./club-admin.js?v=5"></script><script src="./contest-admin.js?v=1"></script></body>
 </html>
