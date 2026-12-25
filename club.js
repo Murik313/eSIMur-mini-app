@@ -124,6 +124,32 @@ function start(p){
  }
  return true
 }
+function compatibilityWarning(){
+ const title=ru('⚠️ Проверьте совместимость','⚠️ Check compatibility');
+ const message=ru('Убедитесь, что устройство поддерживает eSIM, и поставьте галочку, чтобы продолжить.','Make sure your device supports eSIM and tick the checkbox to continue.');
+ if(document.getElementById('esim-warning'))return;
+ const dialog=el('dialog');
+ if(typeof dialog.showModal!=='function'){window.alert(title+'\n\n'+message);return}
+ dialog.id='esim-warning';
+ dialog.setAttribute('role','alertdialog');
+ dialog.setAttribute('aria-labelledby','esim-warning-title');
+ dialog.setAttribute('aria-describedby','esim-warning-body');
+ dialog.style.cssText='position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(360px,90vw);padding:22px;border:1px solid #405673;border-radius:20px;background:#152337;color:#f1f6ff;text-align:left;box-shadow:0 0 0 100vmax #020915aa';
+ const close=el('button','×');
+ close.type='button';
+ close.setAttribute('aria-label',ru('Закрыть','Close'));
+ close.style.cssText='position:absolute;top:6px;right:6px;width:44px;height:44px;padding:0;margin:0;border:0;background:transparent;color:#fff;font:26px/1 sans-serif;cursor:pointer';
+ const heading=el('div',title),body=el('div',message);
+ heading.id='esim-warning-title';
+ heading.style.cssText='font-size:18px;font-weight:700;line-height:1.3;padding-right:28px';
+ body.id='esim-warning-body';
+ body.style.cssText='margin-top:12px;font-size:16px;line-height:1.45;color:#dce8f8';
+ close.onclick=()=>dialog.close();
+ dialog.onclose=()=>dialog.remove();
+ dialog.append(heading,body,close);
+ document.body.append(dialog);
+ try{dialog.showModal()}catch{dialog.remove();window.alert(title+'\n\n'+message)}
+}
 function promo(t,container,total,pay){
  const b=box(container);
  const code=field(b,ru('Промокод или бонус','Promo or reward code'));
@@ -146,7 +172,11 @@ function promo(t,container,total,pay){
  button(b,ru('Проверить совместимость устройства','Check device compatibility'),()=>renderCompatibility(()=>show('detail')));
  const consent=field(b,ru('Проверил поддержку eSIM на своём устройстве','I checked that my device supports eSIM'),'checkbox');consent.parentElement.prepend(consent);
  return {get(){
- if(!consent.checked)throw Error(ru('Проверьте поддержку eSIM и поставьте галочку','Confirm eSIM support first'));
+ if(!consent.checked){
+   compatibilityWarning();
+   // checkout.js stops on error and displays its message below the form.
+   throw new Error('');
+ }
  if(code.value.trim()!==verified)throw Error(ru('Примените код или очистите поле','Apply or remove the code'));
  return {promo:verified,expected:amount};
  },lock(flag){code.disabled=apply.disabled=flag}}
