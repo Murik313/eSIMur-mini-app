@@ -22,7 +22,7 @@ const link=(prefix,key)=>'https://t.me/eSIMurbot?startapp='+prefix+'_'+key;
 const style=el('style',`
 .club{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:17px;border-radius:18px;border:1px solid #879bb440;background:#648ab510;margin:14px 0;overflow-wrap:anywhere;text-align:left}
 .club>strong{font-size:17px;line-height:1.35}.club p,.club small{margin:0;line-height:1.5;color:inherit;opacity:.86}
-.club label{display:block;color:inherit;font-size:14px}
+#giftPanel .club label[hidden]{display:none!important}.club select{width:100%;padding:12px;border:1px solid #456782;background:#142236;color:white;border-radius:12px;font:inherit}.club label{display:block;color:inherit;font-size:14px}
 .club input:not([type=checkbox]){width:100%;margin-top:7px;padding:12px;border:1px solid #8599ad70;color:inherit;background:#789abb12;border-radius:12px;font:inherit;box-sizing:border-box}
 .club input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#20abdf;margin-right:10px}
 button.clubBtn,#giftPanel button.clubBtn{display:block;width:100%;font:600 14px/1.35 system-ui;color:inherit;background:#38bdf81a;border:1px solid #38bdf865;border-radius:13px;padding:13px;cursor:pointer;margin:4px 0;white-space:normal}
@@ -54,7 +54,7 @@ function open(tab){
  const bdays=box(area,'Дни рождения сегодня · МСК');
  if(!s.birthdays.length)add(bdays,el('small','Сегодня нет именинников'));
  for(const person of s.birthdays)button(bdays,'Подготовить подарок для '+person.uid,()=>{
- document.getElementById('recipient').value=person.uid;
+ document.getElementById('recipient').resetRecipient(person.uid);
  document.getElementById('greeting').value='С днём рождения! Желаем ярких путешествий вместе с eSIMur!';
  document.querySelector('#giftLaunch').click();
  });
@@ -98,9 +98,83 @@ function open(tab){
  };
  load().catch(e=>area.textContent=e.message);
 }
+function recipientPicker(root,initial=''){
+ const mode=add(root,el('select'));
+ mode.setAttribute('aria-label','Способ получения');
+ for(const [key,title] of [['id','По Telegram ID'],['client','Из списка клиентов'],['contest','По номеру участника'],['code','Одноразовый код или ссылка']]){
+   mode.add(new Option(title,key));
+ }
+ const input=field(root,'Telegram ID','text',initial);
+ input.inputMode='numeric';
+ const area=add(root,el('div'));
+ const note=add(root,el('small'));
+ let generation=0,timer;
+ const label=p=>[p.first_name,p.last_name,p.username?'@'+p.username:'',String(p.telegram_id)].filter(Boolean).join(' · ');
+ input.checkedValue=()=>{
+   const value=input.value.trim();
+   if(mode.value==='code')return '';
+   if(!/^[1-9]\d{0,15}$/.test(value)||!Number.isSafeInteger(Number(value)))throw Error('Выберите получателя или способ «Одноразовый код или ссылка»');
+   return value;
+ };
+ input.resetRecipient=(value='')=>{mode.value='id';mode.onchange();input.value=value};
+ mode.onchange=async()=>{
+   const version=++generation;
+   clearTimeout(timer);
+   input.value='';area.replaceChildren();note.textContent='';
+   input.parentElement.hidden=mode.value!=='id';
+   if(mode.value==='id')return;
+   if(mode.value==='code'){note.textContent='Забрать подарок сможет первый человек с кодом или ссылкой.';return}
+   const choose=p=>{input.value=String(p.telegram_id);note.textContent='Получатель · '+label(p)};
+   const clear=()=>{input.value='';note.textContent=''};
+   try{
+     if(mode.value==='contest'){
+       const events=await request('/contest/admin');
+       if(version!==generation)return;
+       const list=add(area,el('select'));
+       list.setAttribute('aria-label','Розыгрыш');
+       for(const e of events)list.add(new Option(e.title+' · '+e.status,e.id));
+       if(!events.length)throw Error('Розыгрышей пока нет');
+       list.value=(events.find(e=>e.status==='Активен')||events[0]).id;
+       const num=field(area,'Номер участника','text');num.placeholder='№0001';num.inputMode='numeric';
+       let turn=0;
+       list.onchange=num.oninput=()=>{turn++;clear()};
+       button(area,'Найти участника',async()=>{
+         const number=num.value.trim().replace(/^№\s*/,'');
+         if(!/^\d+$/.test(number)||!Number(number))throw Error('Введите номер участника');
+         clear();const ticket=++turn;
+         const rows=await request('/contest/admin/'+list.value);
+         if(ticket!==turn||version!==generation)return;
+         const found=rows.find(p=>p.number===Number(number));
+         if(!found)throw Error('В этом розыгрыше такого номера нет');
+         choose(found);
+       });
+     }else{
+       const search=field(area,'Имя, @username или Telegram ID','search');
+       const results=add(area,el('div'));results.style.cssText='max-height:230px;overflow:auto';
+       let turn=0;
+       async function lookup(offset=0){
+         const ticket=++turn;
+         try{
+           const data=await request('/admin/gifts/recipients?q='+encodeURIComponent(search.value.trim())+'&offset='+offset);
+           if(ticket!==turn||version!==generation)return;
+           if(!offset)results.replaceChildren();
+           else results.querySelector('[data-next]')?.remove();
+           if(!data.rows.length&&!offset)results.textContent='Никого не нашли';
+           for(const person of data.rows)button(results,label(person),()=>choose(person));
+           if(data.more)button(results,'Показать ещё',()=>lookup(offset+25)).dataset.next='1';
+         }catch(e){if(version===generation&&ticket===turn)note.textContent=e.message}
+       }
+       search.oninput=()=>{clear();turn++;results.replaceChildren();clearTimeout(timer);timer=setTimeout(()=>lookup(),250)};
+       await lookup();
+     }
+   }catch(e){if(version===generation)note.textContent=e.message}
+ };
+ return input;
+}
+
 function fields(){
  const b=box(document.getElementById('giftCreate').parentElement,'Получатель');
- const target=field(b,'Telegram ID · пусто для подарка по коду');target.id='recipient';target.inputMode='numeric';
+ const target=recipientPicker(b);target.id='recipient';target.inputMode='numeric';
  const text=field(b,'Поздравление');text.id='greeting';text.maxLength=400;
  add(b,el('small','После выпуска проверьте готовность и отдельно подтвердите назначение. Не передавайте код посторонним.'));
  document.getElementById('giftCreate').before(b)
@@ -113,10 +187,10 @@ function giftTools(card,g,all){
  const b=box(card,'Получение подарка');
  if(!v){
  const pref=assigned?{target:assigned.target,text:assigned.draft}:JSON.parse(sessionStorage.getItem('gift-pref-'+g.id)||'{}');
- const target=field(b,'Telegram ID · пусто для одноразовой ссылки','text',pref.target||'');
+ const target=recipientPicker(b,pref.target||'');
  const greeting=field(b,'Поздравление','text',pref.text||'');
  button(b,'Назначить получателя или создать код',async()=>{
- const id=target.value.trim();
+ const id=target.checkedValue();
  if(id&&!/^[1-9]\d{0,15}$/.test(id))throw Error('Проверьте Telegram ID');
  if(!confirm(id?'Закрепить подарок за '+id+'?':'Подарок заберёт первый обладатель ссылки. Создать код?'))return;
  await call('admin/assign',{gid:g.id,target:Number(id),greeting:greeting.value});

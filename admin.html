@@ -1616,7 +1616,11 @@ headers:{
 },
 ...(body===null?{}:{body:JSON.stringify(body)})
 });
-if(!r.ok)throw new Error("Ошибка API: "+r.status);
+if(!r.ok){
+ const detail=(await r.json().catch(()=>({}))).detail;
+ if(detail==="Provider price changed")throw Error("Цена изменилась. Откройте каталог заново и проверьте стоимость.");
+ throw new Error(typeof detail==="string"?detail:"Ошибка API: "+r.status);
+}
 return r.json();
 }
 
@@ -1759,6 +1763,7 @@ async function history(){
 
     const names={
         awaiting_approval:"Ожидает подтверждения",
+        cancelled:"Отменена",
         submitting:"Отправляется в ALO",
         processing:"Выпускается",
         issued:"Выпущена",
@@ -1784,7 +1789,7 @@ async function history(){
         card.appendChild(status);
 
         if(g.status==="awaiting_approval" && g.qty===1){
-            const buy=action("Выпустить eSIM",async()=>{
+            const buy=action("Выпустить eSIM · "+g.country+" · "+money(g.cost_kopecks),async()=>{
                 const ok=confirm(
                     "РЕАЛЬНАЯ ПОКУПКА eSIM\n\n"+
                     g.country+"\n"+
@@ -1795,7 +1800,7 @@ async function history(){
 
                 if(!ok)return;
 
-                el("giftStatus").textContent="Выпускаем eSIM…";
+                card.inert=true;el("giftStatus").textContent="Выпускаем eSIM…";
 
                 try{
                     await api("/"+g.id+"/issue","POST",{
@@ -1805,11 +1810,10 @@ async function history(){
                     el("giftStatus").textContent=
                         "Заказ отправлен в ALO";
                 }catch(e){
-                    el("giftStatus").textContent=
-                        "Проверьте статус заказа. Не создавайте повторную заявку.";
+                    el("giftStatus").textContent=e.message+" Проверьте статус заявки перед повтором.";
                 }
 
-                await history();
+                try{await history()}finally{card.inert=false}
             });
 
             buy.style.background="#16a34a";
@@ -1817,6 +1821,25 @@ async function history(){
             card.appendChild(buy);
         }
 
+        if(g.status==="awaiting_approval" || g.status==="cancelled"){
+            const cancel=g.status==="awaiting_approval";
+            const label=cancel?"Отменить заявку":"Убрать из истории";
+            const remove=action(label,async()=>{
+                const info=[g.country,g.tariff_id,money(g.cost_kopecks),"№ "+g.id].join(" · ");
+                if(!confirm(label+"?\n"+info+"\n"+(cancel?"Выпуск этой заявки станет невозможен.":"Скрыть отменённую заявку из списка?")))return;
+                card.inert=true;
+                try{
+                    await api("/"+encodeURIComponent(g.id)+(cancel?"/cancel":"/hide"),"POST",{});
+                    sessionStorage.removeItem("gift-pref-"+g.id);
+                    el("giftStatus").textContent=cancel?"Заявка отменена":"Заявка скрыта";
+                }catch(e){
+                    el("giftStatus").textContent="Обновите историю и проверьте статус. "+e.message;
+                }finally{card.inert=false}
+                await history();
+            });
+            remove.style.cssText="margin-top:8px;background:#401d2c;color:#ffb6bc";
+            card.appendChild(remove);
+        }
         if(g.status==="processing" || g.status==="issued"){
             card.appendChild(action(
                 g.status==="issued" ?
@@ -1852,7 +1875,9 @@ const result=await api("/catalog");
 if(version!==opening)return;
 packages=result.data;
 if(!packages.length)el("giftStatus").textContent="Нет доступных тарифов";
-el("giftUpdated").textContent="Каталог от "+result.updated_at;
+el("giftUpdated").textContent="Закупочные цены от "+result.updated_at+" UTC · Автообновление каждые 6 ч";
+if(Date.now()-Date.parse(result.updated_at.replace(" ","T")+"Z")>7*3600000)
+ el("giftUpdated").textContent+=" · Данные устарели. Перед выпуском цена будет проверена повторно.";
 el("giftCountry").replaceChildren();
 
 for(const name of [...new Set(
@@ -1875,11 +1900,12 @@ requestId=null;update();
 };
 
 el("giftCreate").onclick=async()=>{
-if(el("recipient").value.trim()&&!/^[1-9][0-9]{0,15}$/.test(el("recipient").value.trim())){el("giftStatus").textContent="Проверьте Telegram ID";return}
-if(!confirm("Сохранить заявку на выпуск?"))return;
+let to;
+try{to=el("recipient").checkedValue()}catch(e){el("giftStatus").textContent=e.message;return}
+if(!confirm(["Создать заявку на выпуск?",el("giftCountry").value,el("giftTariff").selectedOptions[0].textContent,to?"Telegram ID "+to:"По одноразовому коду"].join("\n")))return;
 requestId=requestId||crypto.randomUUID();
 const fields=["giftCountry","giftTariff","recipient","greeting","giftClose","giftCreate"];
-fields.forEach(id=>el(id).disabled=true);
+el("recipient").closest(".club").inert=true;fields.forEach(id=>el(id).disabled=true);
 try{
 const created=await api("/requests","POST",{
 request_id:requestId,
@@ -1890,15 +1916,15 @@ requestId=null;
 let warning="";
 try{await Club.draft(created.id)}catch{warning="Получатель не сохранён на сервере. Проверьте его перед назначением."}
 try{sessionStorage.setItem("gift-pref-"+created.id,JSON.stringify({target:el("recipient").value,text:el("greeting").value}))}catch(e){}
-el("recipient").value="";el("greeting").value="";
+el("recipient").resetRecipient();el("greeting").value="";
 el("giftStatus").textContent="Заявка №"+created.id+" сохранена. Ожидает подтверждения. "+warning;
 try{await history()}catch{el("giftStatus").textContent+=" Обновите историю. Не создавайте повторную заявку."}
 }catch(e){el("giftStatus").textContent=e.message}
-finally{fields.forEach(id=>el(id).disabled=false);update()}
+finally{el("recipient").closest(".club").inert=false;fields.forEach(id=>el(id).disabled=false);update()}
 };
 
 })();
 </script>
 <!-- /ESIMUR GIFTS -->
-<script src="./club-admin.js?v=5"></script><script src="./contest-admin.js?v=1"></script></body>
+<script src="./club-admin.js?v=gifts2"></script><script src="./contest-admin.js?v=1"></script></body>
 </html>
