@@ -142,7 +142,12 @@ window.confirmOrder=function(t){
     const msg=element('p','','co-msg');
     back.onclick=()=>{ if(creating) return; if(country) openCountry(country); };
 
-    const promo=Club.promo(t,emailBox,total,pay);
+    const emailNote=emailBox.lastElementChild,originalEmail=label.textContent,originalNote=emailNote.textContent;
+    const promo=Club.promo(t,emailBox,total,pay,free=>{
+        info.hidden=free;
+        label.textContent=free?(appLanguage==='en'?'Email for QR code':'Email для QR-кода'):originalEmail;
+        emailNote.textContent=free?(appLanguage==='en'?'Your QR code will also be in My eSIMs.':'QR-код также появится в разделе «Мои eSIM».'):originalNote;
+    });
     let order=null, orderEmail=''; // созданный заказ на этом экране: повторное нажатие не создаёт второй
     // вернулись на тот же тариф после «Цена изменилась»: заказ уже есть, второй Init не нужен
     if(priceCache && priceCache.tid===t.id && Date.now()-priceCache.ts<20*60e3
@@ -175,6 +180,13 @@ window.confirmOrder=function(t){
             order.promo=offer.promo;
             orderEmail=email;
             try{ localStorage.setItem(EMAIL_KEY,email); }catch(e){}
+            if(order.free===true && order.amount===0 && offer.expected===0 && order.order_id){
+                priceCache=null;
+                const id=String(order.order_id);
+                order=null;
+                renderOrder(id);
+                return;
+            }
             if(!order.payment_url||!order.order_id) throw new Error(T('Ошибка сервера: ')+'payment_url');
             if((offer.expected??Math.round(Number(t.price)*100))!==Number(order.amount)){
                 msg.className='error'; msg.textContent=T('Цена изменилась: ')+money2(order.amount);
@@ -262,6 +274,8 @@ function renderEsimBlock(esim){
 function paintOrder(root,o,net){
     root.replaceChildren();
     let st=STATUS_TEXT[o.status]||['❔',o.status,''];
+    if(o.amount===0 && ['paid','issuing'].includes(o.status))st=['🎁',appLanguage==='en'?'Preparing eSIM':'Выпускаем eSIM',appLanguage==='en'?'No payment required':'Оплата не требуется'];
+    if(o.amount===0 && o.status==='issue_failed')st=['⚠️','Не удалось выдать eSIM',appLanguage==='en'?'Please contact support. No payment was taken.':'Обратитесь в поддержку. Оплата не списывалась.'];
     if(o.status==='pending_payment' && failedReturn) st=['✖️','Оплата не прошла','Банк не принял платёж. Деньги не списаны. Попробуйте ещё раз. Если вы всё же оплатили, экран обновится сам.'];
     const card=element('div',undefined,'note co-status co-'+o.status);
     card.append(element('div',st[0],'co-emoji'),element('h2',T(st[1])));
@@ -470,7 +484,7 @@ window.renderMyEsim=async function renderMyEsim(){
         archive.append(summary);archive.hidden=true;
         root.append(current,archive);
         items.forEach(it=>{
-            const st=STATUS_TEXT[it.status]||['❔',it.status,''];
+            const st=(it.amount===0&&it.status==='paid'?['🎁',appLanguage==='en'?'Preparing eSIM':'Выпускаем eSIM','']:STATUS_TEXT[it.status])||['❔',it.status,''];
             const card=element('div',undefined,'note co-card');
             card.append(element('small',T('Заказ №')+' '+it.order_id+(it.created_at?' · '+fmtDate(it.created_at):'')),
                 element('h2',flagOf(it.tariff)+' '+tariffTitle(it.tariff)),

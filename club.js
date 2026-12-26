@@ -153,14 +153,14 @@ function compatibilityWarning(){
  document.body.append(dialog);
  try{dialog.showModal()}catch{dialog.remove();window.alert(title+'\n\n'+message)}
 }
-function promo(t,container,total,pay){
+function promo(t,container,total,pay,onFree){
  const b=box(container);
  const code=field(b,ru('Промокод или бонус','Promo or reward code'));
  code.maxLength=32;
  const note=add(b,el('small',ru('Один код на заказ. Резервируется при переходе к оплате.','One code per order. Reserved when proceeding to payment.')));
- let amount=null,verified='';
+ const initial=note.textContent;let amount=null,verified='',nonce=null;
  function reset(){
- amount=null;verified='';total.querySelector('h2').textContent=money(t.price);
+ nonce=null;onFree?.(false);note.textContent=initial;amount=null;verified='';total.querySelector('h2').textContent=money(t.price);
  pay.textContent=ru('Оплатить ','Pay ')+money(t.price);
  }
  code.oninput=reset;
@@ -168,8 +168,8 @@ function promo(t,container,total,pay){
  reset();const raw=code.value.trim();
  const q=await call('quote',{promo:raw,tariff_id:String(t.id)});
  if(code.value.trim()!==raw)return;
- verified=raw;amount=q.amount;
- total.querySelector('h2').textContent=rub(amount);pay.textContent=ru('Оплатить ','Pay ')+rub(amount);
+ verified=raw;amount=q.amount;nonce=q.nonce;onFree?.(amount===0);
+ total.querySelector('h2').textContent=rub(amount);pay.textContent=amount===0?ru('Получить eSIM · 0 ₽','Get eSIM · 0 ₽'):ru('Оплатить ','Pay ')+rub(amount);
  note.textContent=ru('Код применён. Итог ','Code applied. Total ')+rub(amount);
  });
  button(b,ru('Проверить совместимость устройства','Check device compatibility'),()=>renderCompatibility(()=>show('detail')));
@@ -181,7 +181,7 @@ function promo(t,container,total,pay){
    throw new Error('');
  }
  if(code.value.trim()!==verified)throw Error(ru('Примените код или очистите поле','Apply or remove the code'));
- return {promo:verified,expected:amount};
+ return {promo:verified,expected:amount,nonce};
  },lock(flag){code.disabled=apply.disabled=flag}}
 }
 function compare(c){

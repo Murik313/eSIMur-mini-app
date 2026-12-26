@@ -60,15 +60,88 @@ function open(tab){
  });
  }
  if(tab==='promo'){
- const promos=box(area,'Промокоды');
- const key=field(promos,'Код · A–Z, цифры, дефис, подчёркивание');
- const pct=field(promos,'Скидка, %','number','10');
- const cap=field(promos,'Лимит заказов · один на человека','number','1');
- const days=field(promos,'Срок в днях · 0 без ограничения','number','30');
- button(promos,'Создать код',()=>control({action:'promo',code:key.value,pct:+pct.value,cap:+cap.value,days:+days.value}));
+ if(s.promo_version!==2){area.append(el('p','Сначала обновите сервер промокодов.'));return}
+ const form=box(area,'Новый промокод');
+ const key=field(form,'Код · A–Z, цифры, дефис, подчёркивание');key.maxLength=32;
+ const kinds={normal:'Обычный',partner:'Партнёрский',personal:'Персональный'};
+ const kind=add(add(form,el('label','Тип промокода')),el('select'));
+ for(const [id,title] of Object.entries(kinds))kind.add(new Option(title,id));
+ const target=field(form,'Получатель · Telegram ID или @username');
+ target.placeholder='Необязательно';
+ kind.onchange=()=>{target.placeholder=kind.value==='personal'?'Обязательное поле':'Необязательно'};
+ form.append(el('small','После первого заказа код закрепится за ID. Для точной привязки сразу укажите ID.'));
+ const number=(title,value,min,max)=>{
+ const n=field(form,title,'number',String(value));n.min=min;n.max=max;n.step=1;n.required=true;return n};
+ const pct=number('Скидка, %',10,1,100);
+ const cost=add(form,el('small','При скидке 100% клиент не платит. Поставщик спишет стоимость eSIM с вашего баланса.'));
+ cost.style.color='#ffd08a';pct.oninput=()=>cost.hidden=+pct.value!==100;pct.oninput();
+ const cap=number('Общий лимит заказов',1,1,1000000);
+ const per=number('Лимит на человека',1,1,1000000);
+ const period=number('Обновлять оба лимита каждые N дней · 0 — один раз за весь срок',0,0,3650);
+ const days=number('Срок в днях · 0 — без ограничения',30,0,3650);
+ const countries=new Set(),plans=new Set();
+ const pick=add(form,el('details')),summary=add(pick,el('summary','Все страны и тарифы'));
+ pick.append(el('small','Пустой список снимает ограничение. Если отметить тарифы, подойдут только они.'));
+ const query=field(pick,'Поиск страны или тарифа','search');
+ const selection=add(pick,el('div')),results=add(pick,el('div'));
+ results.style.cssText='max-height:300px;overflow:auto';
+ let catalog;
+ function refresh(){
+ if(!catalog)return;
+ const q=query.value.toLowerCase().trim();
+ selection.replaceChildren();results.replaceChildren();
+ summary.textContent=(countries.size?'Стран: '+countries.size:'Все страны')+' · '+(plans.size?'Тарифов: '+plans.size:'все тарифы');
+ const rows=new Map(catalog.map(t=>[t.country_code,t.country]));
+ function flip(set,id){
+ if(set.has(id))set.delete(id);else set.add(id);
+ if(set===countries&&countries.size)for(const t of catalog)if(!countries.has(t.country_code))plans.delete(t.id);
+ refresh();
+ }
+ for(const id of countries)button(selection,rows.get(id)+' ×',()=>flip(countries,id));
+ for(const id of plans)button(selection,id+' ×',()=>flip(plans,id));
+ const match=(...v)=>v.join(' ').toLowerCase().includes(q);
+ for(const [id,name] of rows)if(match(id,name)&&!countries.has(id))button(results,'+ '+name,()=>flip(countries,id));
+ const relevant=catalog.filter(t=>(!countries.size||countries.has(t.country_code))&&match(t.country,t.id,t.data,t.days)&&!plans.has(t.id));
+ for(const t of relevant.slice(0,60))button(results,'+ '+t.country+' · '+t.data+' · '+t.days+' дн. · '+t.price+' ₽ · '+t.id,()=>flip(plans,t.id));
+ if(relevant.length>60)results.append(el('small','Показаны первые 60 тарифов. Уточните поиск.'));
+ if(!results.children.length)results.textContent='Нет совпадений';
+ }
+ query.oninput=refresh;
+ pick.ontoggle=async()=>{
+ if(!pick.open||catalog)return;
+ results.textContent='Загрузка…';
+ try{catalog=(await request('/admin/tariffs')).tariffs;refresh()}
+ catch{results.textContent='Не удалось загрузить список. Закройте и откройте его снова.'}
+ };
+ button(form,'Создать код',async()=>{
+ for(const n of [pct,cap,per,period,days])if(!n.reportValidity())return;
+ if(!/^[A-Za-z0-9_-]{3,32}$/.test(key.value.trim()))throw Error('Введите код от 3 до 32 символов');
+ if(kind.value==='personal'&&!target.value.trim())throw Error('Укажите Telegram ID или @username');
+ if(+per.value>+cap.value)throw Error('Лимит на человека больше общего');
+ if(pick.open&&!catalog)throw Error('Дождитесь загрузки тарифов');
+ if(+pct.value===100&&!confirm('Выдать клиентам eSIM за 0 ₽? Закупку оплачиваете вы. '+summary.textContent+'. Лимит: '+cap.value+(+period.value?' каждые '+period.value+' дн.':' за весь срок')+'.'))return;
+ await control({action:'promo_v2',kind:kind.value,code:key.value.trim(),target:target.value.trim(),pct:+pct.value,cap:+cap.value,per_user:+per.value,days:+days.value,period:+period.value,countries:[...countries],plans:[...plans]});
+ });
  for(const p of s.promos){
- add(promos,el('small',p.code+' · −'+p.pct+'% · занято '+p.reserved+'/'+p.cap+(p.until_ts?' · до '+new Date(p.until_ts*1000).toLocaleDateString('ru') : '')));
- button(promos,p.enabled?'Отключить':'Включить',()=>control({action:'toggle',code:p.code}))
+ const item=box(area,p.code+' · −'+p.pct+'%');
+ const date=t=>new Date(t*1000).toLocaleString('ru');
+ const state=!p.enabled?'Отключён':p.until_ts&&p.until_ts*1000<=Date.now()?'Истёк':'Включён';
+ item.append(el('small',[kinds[p.kind]||'Обычный',state,p.target_id?'ID '+p.target_id:p.handle?'@'+p.handle:'',p.until_ts?'до '+date(p.until_ts):''].filter(Boolean).join(' · ')));
+ item.append(el('small','Занято '+p.reserved+'/'+p.cap+' · на человека '+(p.per_user||1)+(p.renew_at?' · обновление '+date(p.renew_at):'')));
+ item.append(el('small',[...(p.countries||[]),...(p.plans||[])].join(', ')||'Все страны и тарифы'));
+ button(item,p.enabled?'Отключить':'Включить',()=>control({action:p.enabled?'disable':'enable',code:p.code}));
+ const history=add(item,el('div'));
+ let before=0;
+ button(item,'История активаций',async btn=>{
+ const uses=await call('admin/activations?code='+encodeURIComponent(p.code)+'&before='+before);
+ const states={pending_payment:'Резерв',paid:'В очереди',issuing:'Выпуск',issued:'Выдано',canceled:'Отмена',issue_failed:'Ошибка выдачи',refunded:'Возврат'};
+ if(!uses.length&&!before)history.textContent='Активаций пока нет';
+ for(const u of uses){
+ history.append(el('p','#'+u.oid+' · '+u.created_at+' UTC · ID '+u.uid+' · '+u.country+' · '+u.tariff_id+' · скидка '+rub(u.saving)+' · '+(states[u.status]||u.status)));
+ before=u.oid;
+ }
+ if(uses.length<50)btn.remove();else btn.textContent='Ещё';
+ });
  }
  }
  if(tab==='news'){

@@ -1413,7 +1413,60 @@ $("userSearch").addEventListener("input", () => {
     $("closeUserDetail").addEventListener(
     "click", closeUserDetail
 );
-    async function loadTariffs(){
+    function tariffFilters(root,tariffs,makeCard){
+ const panel=element('div',undefined,'card');
+ const head=element('div'),reset=element('button','Сбросить');
+ head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+ reset.style.cssText='padding:8px 0;background:none;color:#44caff;width:auto;font-size:14px';
+ head.append(element('strong','Фильтры тарифов'),reset);
+ const search=element('input');
+ search.type='search';search.placeholder='Поиск страны или кода';
+ search.setAttribute('aria-label',search.placeholder);
+ search.style.cssText='width:100%;font:inherit;margin:12px 0 0;background:#0b1524;color:white;border:1px solid #405470;border-radius:12px;padding:12px';
+ const filters=element('div'),count=element('small'),list=element('div'),more=element('button','Показать ещё');
+ count.setAttribute('aria-live','polite');count.style.color='#afc4db';
+ panel.append(head,search,filters,count);root.append(panel,list,more);
+ const cache=new Map();
+ let volume='',days='',items=[],offset=0;
+ const norm=v=>String(v).toLowerCase().replaceAll('ё','е').trim();
+ const gb=t=>String(t.data).replace(/\s*(gb|гб)/i,' ГБ');
+ const english=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['en'],{type:'region'}):null;
+ const names=tariffs.map(t=>norm([t.country,t.country_code,/^[A-Z]{2}$/.test(t.country_code)?english?.of(t.country_code):'',t.id].join(' ')));
+ function group(title,values,current,change,suffix=''){
+ const section=element('div');section.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px';
+ filters.append(element('p',title),section);
+ for(const value of ['',...values]){
+ const chip=element('button',value?value+suffix:'Все');
+ chip.style.cssText='width:auto;min-height:40px;padding:9px 14px;border:1px solid #45678255;border-radius:13px;font-size:14px;background:'+(current===value?'#39bef4;color:#071321':'#1c3147;color:#edf6ff');
+ chip.setAttribute('aria-pressed',String(current===value));
+ chip.onclick=()=>{change(value);draw()};section.append(chip);
+ }
+ }
+ function batch(){
+ for(const t of items.slice(offset,offset+30)){
+ if(!cache.has(t.id))cache.set(t.id,makeCard(t));
+ list.append(cache.get(t.id));
+ }
+ offset+=30;more.style.display=offset<items.length?'block':'none';
+ }
+ function draw(){
+ const q=norm(search.value),base=tariffs.filter((t,i)=>names[i].includes(q));
+ const unique=fn=>[...new Set(base.map(fn))].sort((a,b)=>(parseFloat(a)||Infinity)-(parseFloat(b)||Infinity));
+ const sizes=unique(gb),terms=unique(t=>String(t.days));
+ if(!sizes.includes(volume))volume='';
+ if(!terms.includes(days))days='';
+ filters.replaceChildren();
+ group('Объём интернета',sizes,volume,x=>volume=x);
+ group('Срок действия',terms,days,x=>days=x,' дн.');
+ items=base.filter(t=>(!volume||gb(t)===volume)&&(!days||String(t.days)===days));
+ count.textContent=items.length?'Найдено тарифов: '+items.length:'Тарифов не найдено. Измените фильтры.';
+ list.replaceChildren();offset=0;batch();
+ }
+ search.oninput=draw;more.onclick=batch;
+ reset.onclick=()=>{volume=days=search.value='';draw()};draw();
+}
+
+async function loadTariffs(){
     const root = $("tariffsList");
 
     root.replaceChildren(
@@ -1424,7 +1477,7 @@ $("userSearch").addEventListener("input", () => {
         const data = await request("/admin/tariffs");
         root.replaceChildren();
 
-        data.tariffs.forEach(tariff => {
+        tariffFilters(root,data.tariffs,tariff => {
             const card = element(
                 "div", undefined, "card order"
             );
@@ -1436,7 +1489,7 @@ $("userSearch").addEventListener("input", () => {
 
             const description = element(
                 "p",
-                tariff.data + " · " + tariff.days + " дней"
+                tariff.data + " · " + tariff.days + " дней · " + tariff.id
             );
 
             const price = element("input");
@@ -1526,7 +1579,7 @@ $("userSearch").addEventListener("input", () => {
                 message
             );
 
-            root.append(card);
+            return card;
         });
 
     }catch(error){
@@ -1926,5 +1979,5 @@ finally{el("recipient").closest(".club").inert=false;fields.forEach(id=>el(id).d
 })();
 </script>
 <!-- /ESIMUR GIFTS -->
-<script src="./club-admin.js?v=gifts2"></script><script src="./contest-admin.js?v=1"></script></body>
+<script src="./club-admin.js?v=promo3"></script><script src="./contest-admin.js?v=1"></script></body>
 </html>
