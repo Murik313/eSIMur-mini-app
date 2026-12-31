@@ -635,7 +635,8 @@ main{
             <path d="M7 7h.01M7 17h.01M11 7h6M11 17h6"/>
         </svg>
         Система
-    </button></div><div id="tab-manage" class="admin-page menu" hidden><h2>Управление</h2><button data-tab="gifts">🎁 Подарочные eSIM<small>Выпуск, получатели, дни рождения и история</small></button><button data-tab="sales">📈 Продажи<small>Бонусы, порог ALO и доход по заказам</small></button><button data-tab="promo">🎟️ Промокоды<small>Создание, сроки и лимиты</small></button><button data-tab="news">🔔 Уведомления<small>Публикации в мини-приложении</small></button></div><div id="tab-gifts" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Подарочные eSIM</h2><button class="primary" id="giftLaunch">Открыть выпуск и историю</button><div id="area-gifts"></div></div><div id="tab-sales" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Продажи</h2><div id="area-sales"></div></div><div id="tab-promo" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Промокоды</h2><div id="area-promo"></div></div><div id="tab-news" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Уведомления</h2><div id="area-news"></div></div></section>
+    </button></div><div id="tab-manage" class="admin-page menu" hidden><h2>Управление</h2><button type="button" data-travel-admin>🌍 Помощник путешественника<small>Сервисы, справочник и статистика</small></button>
+<button data-tab="gifts">🎁 Подарочные eSIM<small>Выпуск, получатели, дни рождения и история</small></button><button data-tab="sales">📈 Продажи<small>Бонусы, порог ALO и доход по заказам</small></button><button data-tab="promo">🎟️ Промокоды<small>Создание, сроки и лимиты</small></button><button data-tab="news">🔔 Уведомления<small>Публикации в мини-приложении</small></button></div><div id="tab-gifts" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Подарочные eSIM</h2><button class="primary" id="giftLaunch">Открыть выпуск и историю</button><div id="area-gifts"></div></div><div id="tab-sales" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Продажи</h2><div id="area-sales"></div></div><div id="tab-promo" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Промокоды</h2><div id="area-promo"></div></div><div id="tab-news" class="admin-page" hidden><button class="clubBtn" data-tab="manage">← Управление</button><h2>Уведомления</h2><div id="area-news"></div></div></section>
 <nav class="admin-nav" id="adminNav" hidden><button class="active" data-tab="overview">
         <svg viewBox="0 0 24 24">
             <rect x="3" y="3" width="7" height="7" rx="2"/>
@@ -866,6 +867,59 @@ card.addEventListener("keydown", event => {
     });
 }
 
+function renderClientTraffic(root, uid, sims, version) {
+    if (!Array.isArray(sims)) return;
+    root.append(element('h2','Трафик eSIM'));
+    if (!sims.length) root.append(element('p','Выданных eSIM пока нет.'));
+    const gb = n => !Number.isFinite(n) || n < 0 ? 'Нет данных' :
+        (n > 0 && n < 10737418 ? '< 0,01' : (n/1073741824).toLocaleString('ru-RU',{maximumFractionDigits:2}))+' ГБ';
+    const date = s => s && Number.isFinite(Date.parse(s)) ? new Date(s).toLocaleString('ru-RU') : '';
+    const states = {issued:'Выдана',active:'Активна',depleted:'Трафик закончился',expired:'Срок истёк',
+        cancelled:'Отменена',suspended:'Приостановлена',revoked:'Отозвана'};
+    for (const sim of sims) {
+        const card=element('div',undefined,'card');
+        const title=sim.kind==='gift'?'Подарочная eSIM':'Заказ №'+sim.ref;
+        const output=element('div'), note=element('p');
+        note.setAttribute('role','status');
+        const button=element('button','Показать трафик','btn');
+        button.type='button';
+        button.style.cssText='width:100%;padding:12px;border-radius:14px;background:#38bdf8;color:#061a2c;border:0;font-weight:700';
+        card.append(element('strong',[title,sim.country,sim.tariff].filter(Boolean).join(' · ')));
+        if (sim.kind==='gift') card.append(element('small','Подарок · '+sim.ref.slice(0,8)));
+        card.append(output,note,button);
+        root.append(card);
+        button.onclick=async()=>{
+            if(button.disabled)return;
+            button.disabled=true;
+            note.textContent='Запрашиваем данные…';
+            try {
+                const u=await request('/admin/users/'+encodeURIComponent(uid)+'/traffic/'+sim.kind+'/'+encodeURIComponent(sim.ref));
+                if(version!==userDetailVersion)return;
+                output.replaceChildren();
+                if(states[u.profile_status])output.append(element('p',states[u.profile_status]));
+                output.append(element('p','Израсходовано · '+gb(u.used_bytes)),
+                    element('strong','Осталось · '+gb(u.remaining_bytes),'price'));
+                if(u.total_bytes>0)output.append(element('p','Всего · '+gb(u.total_bytes)));
+                if(u.total_bytes>0 && Number.isFinite(u.used_percent)){
+                    const bar=element('progress');
+                    bar.max=100;bar.value=u.used_percent;bar.style.cssText='width:100%;accent-color:#38bdf8';
+                    bar.setAttribute('aria-label','Израсходовано трафика');
+                    output.append(bar,element('small',u.used_percent.toLocaleString('ru-RU')+' % использовано'));
+                }
+                if(date(u.expires_at))output.append(element('p','Срок до '+date(u.expires_at)));
+                if(date(u.synced_at))output.append(element('p','У поставщика обновлено '+date(u.synced_at)));
+                output.append(element('small','Проверено '+date(u.checked_at)+' · Кэш до 1 минуты'));
+                note.textContent='';
+                button.textContent='Обновить трафик';
+            } catch(e) {
+                note.textContent=(output.childElementCount?'Показаны прошлые данные. ':'')+
+                  (String(e.message).endsWith('429')?'Повторите через минуту.':'Не удалось получить трафик. '+e.message);
+                button.textContent='Повторить';
+            } finally {button.disabled=false}
+        };
+    }
+}
+
 let userDetailVersion = 0;
 
 function closeUserDetail() {
@@ -928,6 +982,7 @@ async function openUserDetail(telegramId) {
 
         root.replaceChildren(card);
 
+        renderClientTraffic(root, String(telegramId), data.traffic, version);
         root.append(element("h2", "📦 История заказов"));
 
         if (!data.orders.length) {
@@ -1979,5 +2034,6 @@ finally{el("recipient").closest(".club").inert=false;fields.forEach(id=>el(id).d
 })();
 </script>
 <!-- /ESIMUR GIFTS -->
+<script src="/travel.js?v=one3"></script>
 <script src="./club-admin.js?v=promo3"></script><script src="./contest-admin.js?v=1"></script></body>
 </html>

@@ -38,14 +38,16 @@
         try {
             const {now,event:e}=await api('/contest/status','GET',false);
             if(v!==version)return;
+            if(!Number.isFinite(now)||(e!==null&&(!e||!e.id||!Number.isFinite(e.start)||!Number.isFinite(e.end)||e.end<=e.start)))throw Error('Invalid contest status');
             const active=e && e.start<=now && now<e.end;
             display(active?e.id:null);
-            if(e) delay=Math.min(delay,Math.max(300,1000*((active?e.end:e.start)-now)));
+            window.Travel?.tripsTab?.(!active);
+            if(e && now<e.end) delay=Math.min(delay,Math.max(300,1000*((active?e.end:e.start)-now)));
             if(active && e.end-now<=15) {
                 timer=setTimeout(()=>{display(null);refresh()},delay);
                 return;
             }
-        } catch { if(v===version)display(null); }
+        } catch { /* Сбой связи не подтверждает окончание розыгрыша. */ }
         if(v===version) timer=setTimeout(refresh,delay);
     }
     gift.onclick=async()=>{
