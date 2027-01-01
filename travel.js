@@ -291,9 +291,6 @@ function mount(p,code){
 window.Travel={launch,mount,admin};
 const tripsStyle=el(document.head,'style',`
 #nav.tripsOpen button{width:20%;max-width:145px;min-width:0;padding-inline:0;font-size:clamp(9px,2.65vw,12px)}
-#nav #tripTab{color:#39c4ff;font-weight:750}
-#nav #tripTab svg{filter:drop-shadow(0 0 5px #29baff88)}
-html[data-theme=light] #nav #tripTab{color:#006da4}
 #otherText:has(.tripPage){padding:0;background:none;border:none}
 .tripPage{font:15px/1.5 system-ui;color:#edf6ff;text-align:left;background:#0a1525;border:1px solid #28415a;border-radius:22px;padding:17px;color-scheme:dark;white-space:normal}
 .tripPage h2{font-size:20px;margin:12px 0}
